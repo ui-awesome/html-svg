@@ -1242,6 +1242,16 @@ final class SvgTest extends TestCase
         Svg::iconPath('Bootstrap5:not-a-real-icon');
     }
 
+    public function testThrowInvalidArgumentExceptionForIconReferenceInRemovedFlowbiteCollection(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            \UIAwesome\Html\Svg\Exception\Message::ICON_REFERENCE_FILE_NOT_FOUND->getMessage('Flowbite:globe'),
+        );
+
+        Svg::icon('Flowbite:globe');
+    }
+
     public function testThrowInvalidArgumentExceptionForIconReferenceMissingSeparator(): void
     {
         $this->expectException(InvalidArgumentException::class);

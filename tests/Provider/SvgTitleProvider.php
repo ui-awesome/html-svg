@@ -10,8 +10,6 @@ use UnitEnum;
 
 /**
  * Data provider for {@see \UIAwesome\Html\Svg\Tests\SvgTitleTest} test cases.
- *
- * Provides title payloads, SVG sources, entry routes, and accepted/rejected value types.
  */
 final class SvgTitleProvider
 {

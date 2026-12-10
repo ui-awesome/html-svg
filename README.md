@@ -45,7 +45,8 @@ composer require ui-awesome/html-svg:^0.7
 
 This library provides an immutable, fluent API for generating SVG markup in PHP.
 
-It supports composing SVG elements using wrapper classes, secure SVG loading from the filesystem, and accessibility-first rendering.
+It supports composing SVG elements using wrapper classes, secure SVG loading from the filesystem, and
+accessibility-first rendering.
 
 #### Gradients + composition + immutability
 
@@ -123,6 +124,25 @@ echo Svg::tag()
 
 Note: If both the internal `content` and `filePath()` are empty, an exception is thrown.
 
+`filePath()` content, including bundled icons, is rebuilt by
+[`ui-awesome/svg-sanitizer`](https://github.com/ui-awesome/svg-sanitizer) under a static icon policy:
+
+- The file must be UTF-8 XML 1.0 of at most 256 KiB with a single `svg` root in the SVG namespace. A DTD, another
+  encoding, malformed XML or a document limit violation throws a `RuntimeException`.
+- `svg`, `g`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `title` and `desc` are kept with
+  validated geometry, `viewBox`, `width`, `height`, fill, stroke, opacity and transform attributes. Paint accepts
+  `none`, `currentColor`, hex colors and a short list of color keywords. The root also keeps `role`, `aria-hidden`,
+  `aria-label` and `focusable`.
+- Everything else is discarded, including `class`, `id`, `style`, event attributes, `defs`, gradients, `use`, `text` and
+  images.
+
+Attributes and the title set on the `Svg` instance are added after sanitization, so set the classes and sizes a file
+cannot keep through the builder, for example `->class('w-5 h-5')`.
+
+For artwork outside this subset, compose it with the typed element classes (`Defs`, `LinearGradient`, `Uses`, `Text` and
+the others) passed to `html()`, or pass trusted markup to `html()`. Builder content is not sanitized, and `content()`
+encodes strings as text.
+
 #### Bundled icon reference
 
 ```php
@@ -144,14 +164,17 @@ use UIAwesome\Html\Svg\Svg;
 $component->iconFilePath(Svg::iconPath('Bootstrap5:globe'));
 ```
 
-Note: References must match `Collection:name` where each segment is `[A-Za-z0-9_-]+`. Invalid formats, path separators, `..`, or references that do not resolve to a bundled SVG file throw an `InvalidArgumentException`.
+Note: References must match `Collection:name` where each segment is `[A-Za-z0-9_-]+`. Invalid formats, path separators,
+`..`, or references that do not resolve to a bundled SVG file throw an `InvalidArgumentException`.
+
+The package bundles the `Bootstrap5` collection (`globe`, `moon` and `sun`). Load any other icon with `filePath()`.
 
 ## Documentation
 
 For detailed configuration options and advanced usage.
 
 - 🧪 [Testing Guide](https://github.com/ui-awesome/html-svg/blob/main/docs/testing.md)
-- ⬆️ [Upgrade Guide](https://github.com/ui-awesome/html-svg/blob/main/UPGRADE.md)
+- ⬆️ [Upgrade Guide](UPGRADE.md)
 
 ## AI assistance
 
@@ -160,11 +183,11 @@ of a page by appending `index.md` to its URL. The
 [AI agents guide](https://github.com/yii2-framework/docs/blob/main/src/content/docs/project/ai-agents.md) covers skill
 installation, client setup and verification.
 
-- 🤖 [`ui-awesome-html-svg` skill](https://github.com/ui-awesome/html-svg/blob/main/docs/agents.md):
-  immutable SVG composition, encoded titles, sanitized file loading and bundled icon references.
+- 🤖 [`ui-awesome-html-svg` skill](https://github.com/ui-awesome/html-svg/blob/main/docs/agents.md): immutable SVG
+  composition, encoded titles, sanitized file loading and bundled icon references.
 
-See the [repository guides](#documentation), the [skill source](skills/ui-awesome-html-svg/SKILL.md), the source PHPDoc and
-the [changelog](CHANGELOG.md).
+See the [repository guides](#documentation), the [skill source](skills/ui-awesome-html-svg/SKILL.md), the source PHPDoc
+and the [changelog](CHANGELOG.md).
 
 ## Package information
 

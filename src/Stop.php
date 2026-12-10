@@ -43,14 +43,7 @@ final class Stop extends BaseVoid
      *
      * @return static New instance with the updated `offset` attribute.
      *
-     * @link https://www.w3.org/TR/SVG2/pservers.html#StopElementOffsetAttribute
-     *
-     * Usage example:
-     * ```php
-     * $stop->offset(0.25);
-     * $stop->offset('50%');
-     * $stop->offset(null);
-     * ```
+     * @see https://www.w3.org/TR/SVG2/pservers.html#StopElementOffsetAttribute
      */
     public function offset(float|int|string|null $value): static
     {
@@ -74,14 +67,7 @@ final class Stop extends BaseVoid
      *
      * @return static New instance with the updated `stop-color` attribute.
      *
-     * @link https://www.w3.org/TR/SVG2/pservers.html#StopColorProperty
-     *
-     * Usage example:
-     * ```php
-     * $stop->stopColor('#ff0000');
-     * $stop->stopColor('currentColor');
-     * $stop->stopColor(null);
-     * ```
+     * @see https://www.w3.org/TR/SVG2/pservers.html#StopColorProperty
      */
     public function stopColor(string|null $value): static
     {
@@ -99,14 +85,7 @@ final class Stop extends BaseVoid
      *
      * @return static New instance with the updated `stop-opacity` attribute.
      *
-     * @link https://www.w3.org/TR/SVG2/pservers.html#StopOpacityProperty
-     *
-     * Usage example:
-     * ```php
-     * $stop->stopOpacity(0.5);
-     * $stop->stopOpacity('0.75');
-     * $stop->stopOpacity(null);
-     * ```
+     * @see https://www.w3.org/TR/SVG2/pservers.html#StopOpacityProperty
      */
     public function stopOpacity(float|int|string|null $value): static
     {
