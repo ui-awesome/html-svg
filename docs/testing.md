@@ -79,46 +79,35 @@ composer tests
 
 ## Repository quality checks
 
-Make the CLI tools used by the shared PHP Forge quality workflow available on `PATH`: actionlint with ShellCheck,
-codespell, EditorConfig Checker, markdownlint-cli2, Prettier, and yamllint.
+CI runs actionlint, codespell, EditorConfig Checker, markdownlint-cli2, Prettier and yamllint through the shared
+[yii2-framework/actions](https://github.com/yii2-framework/actions) quality workflow, with the configuration bundled in
+that workflow. The repository's formatting rules stay in `.editorconfig`.
 
-```bash
-composer quality
-```
-
-Each check also has its own script.
+Make actionlint and ShellCheck available on `PATH` to lint workflows locally.
 
 ```bash
 composer actionlint
-composer codespell
-composer editorconfig-checker
-composer markdownlint
-composer prettier
-composer yamllint
 ```
-
-Linter configuration lives in `.github/linters`. Prettier uses its default configuration without repository-specific
-configuration or ignore files. CI uses the same configuration choices; tool versions can differ locally.
 
 ## Workflow security checks
 
-Make zizmor and Gitleaks available on `PATH`. Run both checks with the same pedantic persona and Gitleaks configuration
-used by CI.
+CI runs zizmor and Gitleaks through the shared security workflow. Gitleaks uses its default rules. The Gitleaks scan
+requires `GITLEAKS_LICENSE` in the workflow.
+
+Make zizmor available on `PATH` to audit the workflows locally with the same pedantic persona.
 
 ```bash
-composer security
+composer zizmor
 ```
 
-Each tool also has its own script. Zizmor uses GitHub API access for online audits;
-an explicit offline check is available.
+Zizmor needs GitHub API access for its online audits. Use the offline flag to run without API access.
 
 ```bash
 composer zizmor -- --offline
-composer gitleaks
 ```
 
-Report hosted CI execution and its PHP/OS matrix separately from local checks. Keep generated maintainer reports in
-ignored `internal/`.
+Report hosted CI execution and its PHP/OS matrix separately from these local commands. Keep generated maintainer reports
+in ignored `internal/`.
 
 ## Passing extra arguments
 

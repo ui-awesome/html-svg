@@ -1,12 +1,13 @@
 # AI assistance
 
-The canonical package skill is [ui-awesome-html-svg](../skills/ui-awesome-html-svg/SKILL.md). It covers SVG composition and file loading. The checkout's
-`.agents/skills/` and `.claude/skills/` links point to that single source; no client-specific copies are maintained.
+The canonical package skill is [ui-awesome-html-svg](../skills/ui-awesome-html-svg/SKILL.md). It covers SVG composition
+and file loading. The checkout's `.agents/skills/` and `.claude/skills/` links point to that single source; no
+client-specific copies are maintained.
 
 ## Install in an application
 
-Use the [one-time Composer setup](https://yii2-framework.github.io/docs/project/ai-agents/#composer-installation)
-for `llm/skills`, explicitly trust `ui-awesome/html-svg`, and configure auto-sync before expecting dependency updates to
+Use the [one-time Composer setup](https://yii2-framework.github.io/docs/project/ai-agents/#composer-installation) for
+`llm/skills`, explicitly trust `ui-awesome/html-svg`, and configure auto-sync before expecting dependency updates to
 synchronize skills. Composer metadata alone does not install a synchronizer or activate a skill. Inspect the installed
 plugin version, permitted donor and synchronization result.
 
@@ -16,7 +17,8 @@ composer skills:show
 ```
 
 With manual synchronization configured, run `composer skills:update`. These commands assume the application setup is
-already authorized and complete. Installing a package under `vendor/` alone does not expose a skill at the application root.
+already authorized and complete. Installing a package under `vendor/` alone does not expose a skill at the application
+root.
 
 ### Optional npx installation
 
@@ -32,10 +34,11 @@ refreshed on upgrades. Local changes do not prove availability from a published 
 
 ## Discovery and activation
 
-Open a fresh session at the project root. Codex uses `.agents/skills/ui-awesome-html-svg/` and explicit `$ui-awesome-html-svg`;
-Claude Code uses `.claude/skills/ui-awesome-html-svg/` and `/ui-awesome-html-svg`. OpenCode can load the named skill through its native skill tool.
-Verify the installed client's actual discovery paths and avoid duplicate/global same-name fallbacks. Installer `--list`
-checks source discovery, not native activation. Capture a real load event and execute the task before calling it tested.
+Open a fresh session at the project root. Codex uses `.agents/skills/ui-awesome-html-svg/` and explicit
+`$ui-awesome-html-svg`; Claude Code uses `.claude/skills/ui-awesome-html-svg/` and `/ui-awesome-html-svg`. OpenCode can
+load the named skill through its native skill tool. Verify the installed client's actual discovery paths and avoid
+duplicate/global same-name fallbacks. Installer `--list` checks source discovery, not native activation. Capture a real
+load event and execute the task before calling it tested.
 
 ## Example prompts
 

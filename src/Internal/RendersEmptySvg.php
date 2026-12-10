@@ -11,8 +11,6 @@ use function str_starts_with;
 
 /**
  * Serializes empty SVG primitives without HTML void-element syntax.
- *
- * @internal
  */
 trait RendersEmptySvg
 {

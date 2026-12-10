@@ -8,14 +8,14 @@ use InvalidArgumentException;
 use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
+use UIAwesome\Html\Attribute\Values\{Aria, Data, Decoding, Fetchpriority, Language, Role};
 use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
 use UIAwesome\Html\Helper\Enum;
 use UIAwesome\Html\Helper\Exception\Message as HelperMessage;
 use UIAwesome\Html\Svg\Exception\Message;
 use UIAwesome\Html\Svg\Image;
 use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{Decoding, Fetchpriority, PreserveAspectRatio, SvgAttribute};
+use UIAwesome\Html\Svg\Values\{PreserveAspectRatio, SvgAttribute};
 
 /**
  * Unit tests for {@see Image} element rendering and attribute handling.
@@ -166,6 +166,19 @@ final class ImageTest extends TestCase
         );
     }
 
+    public function testRenderWithDecodingUsingEnum(): void
+    {
+        self::assertEquals(
+            <<<HTML
+            <image decoding="sync"/>
+            HTML,
+            LineEndingNormalizer::normalize(
+                Image::tag()->decoding(Decoding::SYNC)->render(),
+            ),
+            "Failed asserting that element renders correctly with 'decoding' attribute.",
+        );
+    }
+
     public function testRenderWithDefaultConfigurationValues(): void
     {
         self::assertEquals(
@@ -225,6 +238,19 @@ final class ImageTest extends TestCase
             HTML,
             LineEndingNormalizer::normalize(
                 Image::tag()->fetchpriority('high')->render(),
+            ),
+            "Failed asserting that element renders correctly with 'fetchpriority' attribute.",
+        );
+    }
+
+    public function testRenderWithFetchpriorityUsingEnum(): void
+    {
+        self::assertEquals(
+            <<<HTML
+            <image fetchpriority="low"/>
+            HTML,
+            LineEndingNormalizer::normalize(
+                Image::tag()->fetchpriority(Fetchpriority::LOW)->render(),
             ),
             "Failed asserting that element renders correctly with 'fetchpriority' attribute.",
         );

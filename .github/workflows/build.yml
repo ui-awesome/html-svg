@@ -17,8 +17,9 @@ permissions:
 
 jobs:
   phpunit:
-    uses: php-forge/actions/.github/workflows/phpunit.yml@4aaec87a6fdc921e51a554912ceb07dacf18916f # v3.0.2
+    uses: yii2-framework/actions/.github/workflows/phpunit.yml@4bd25373aa13fc03cc8407d4c2d6c125e51c5e37 # v2.0.10
+    with:
+      extensions: sodium
+      ignore-platform-reqs-php-version: "[8.6]"
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-    with:
-      php-version: '["8.3","8.4","8.5"]'

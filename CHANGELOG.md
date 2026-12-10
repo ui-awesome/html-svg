@@ -5,10 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.7.1 Under development
+## 0.8.0 Under development
 
 - chore: update `.gitattributes` and `.gitignore` for improved file handling and exclusions.
 - chore: standardize comments in configuration files and update dependency ignore rules.
+- feat!: sanitize `filePath()` with `ui-awesome/svg-sanitizer`, drop Flowbite icons, and refactor SVG setters and Image enums.
 
 ## 0.7.0 November 15, 2026
 

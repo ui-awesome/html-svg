@@ -17,26 +17,6 @@ use UIAwesome\Html\Svg\Tag\SvgBlock;
  * The `<defs>` element is used to store graphical objects that will be used at a later time. Objects created inside a
  * `<defs>` element are not rendered directly.
  *
- * Usage example:
- * ```php
- * use UIAwesome\Html\Svg\{Defs, LinearGradient, Stop};
- *
- * echo Defs::tag()
- *     ->content(
- *         LinearGradient::tag()
- *             ->id('accent')
- *             ->x1('0%')
- *             ->y1('0%')
- *             ->x2('100%')
- *             ->y2('0%')
- *             ->content(
- *                 Stop::tag()->offset('0%')->stopColor('#0ea5e9'),
- *                 Stop::tag()->offset('100%')->stopColor('#22c55e')
- *             )
- *     )
- *     ->render();
- * ```
- *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/defs
  * {@see BaseBlock} for the base block-level implementation.
  */
