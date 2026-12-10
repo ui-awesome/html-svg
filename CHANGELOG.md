@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - chore: update `.gitattributes` and `.gitignore` for improved file handling and exclusions.
 - chore: standardize comments in configuration files and update dependency ignore rules.
 - feat!: sanitize `filePath()` with `ui-awesome/svg-sanitizer`, drop Flowbite icons, and refactor SVG setters and Image enums.
+- docs: rewrite the `README.md` quick start around one usage scenario and update the installation constraint to `^0.8`.
 
 ## 0.7.0 November 15, 2026
 
@@ -91,4 +92,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.1.0 March 22, 2024
 
-- feat: initial `ui-awesome/html-svg` package structure.
+- feat: initial development release.
