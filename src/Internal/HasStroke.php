@@ -68,7 +68,7 @@ trait HasStroke
      */
     public function strokeLineCap(string|StrokeLineCap|null $value): static
     {
-        Validator::oneOf($value, StrokeLineCap::cases(), SvgAttribute::STROKE_LINECAP);
+        Validator::oneOfEnum($value, StrokeLineCap::class, SvgAttribute::STROKE_LINECAP);
 
         return $this->addAttribute(SvgAttribute::STROKE_LINECAP, $value);
     }
@@ -88,7 +88,7 @@ trait HasStroke
      */
     public function strokeLineJoin(string|StrokeLineJoin|null $value): static
     {
-        Validator::oneOf($value, StrokeLineJoin::cases(), SvgAttribute::STROKE_LINEJOIN);
+        Validator::oneOfEnum($value, StrokeLineJoin::class, SvgAttribute::STROKE_LINEJOIN);
 
         return $this->addAttribute(SvgAttribute::STROKE_LINEJOIN, $value);
     }

@@ -31,7 +31,7 @@
         "ui-awesome/html-attribute": "^0.8.3",
         "ui-awesome/html-contracts": "^0.2.3",
         "ui-awesome/html-core": "^0.9.0",
-        "ui-awesome/html-helper": "^0.7.6",
+        "ui-awesome/html-helper": "^0.7.9",
         "ui-awesome/html-interop": "^0.4",
         "ui-awesome/html-mixin": "^0.8.3",
         "ui-awesome/svg-sanitizer": "^0.1"

@@ -48,7 +48,7 @@ final class Pattern extends BaseBlock
      */
     public function patternContentUnits(CoordinateUnits|string|null $value): static
     {
-        Validator::oneOf($value, CoordinateUnits::cases(), SvgAttribute::PATTERN_CONTENT_UNITS);
+        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::PATTERN_CONTENT_UNITS);
 
         return $this->addAttribute(SvgAttribute::PATTERN_CONTENT_UNITS, $value);
     }
@@ -86,7 +86,7 @@ final class Pattern extends BaseBlock
      */
     public function patternUnits(CoordinateUnits|string|null $value): static
     {
-        Validator::oneOf($value, CoordinateUnits::cases(), SvgAttribute::PATTERN_UNITS);
+        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::PATTERN_UNITS);
 
         return $this->addAttribute(SvgAttribute::PATTERN_UNITS, $value);
     }

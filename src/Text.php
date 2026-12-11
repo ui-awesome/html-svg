@@ -31,19 +31,6 @@ use UnitEnum;
  *
  * The `<text>` element defines text content with positioning, layout, and typography attributes.
  *
- * Usage example:
- * ```php
- * use UIAwesome\Html\Svg\Text;
- *
- * echo Text::tag()
- *     ->x(12)
- *     ->y(24)
- *     ->fontSize(16)
- *     ->fill('currentColor')
- *     ->content('Hello SVG')
- *     ->render();
- * ```
- *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/text
  * {@see BaseBlock} for the base block-level implementation.
  */
@@ -73,7 +60,7 @@ final class Text extends BaseBlock
      */
     public function dominantBaseline(DominantBaseline|string|null $value): static
     {
-        Validator::oneOf($value, DominantBaseline::cases(), SvgAttribute::DOMINANT_BASELINE);
+        Validator::oneOfEnum($value, DominantBaseline::class, SvgAttribute::DOMINANT_BASELINE);
 
         return $this->addAttribute(SvgAttribute::DOMINANT_BASELINE, $value);
     }
@@ -159,7 +146,7 @@ final class Text extends BaseBlock
      */
     public function fontStyle(FontStyle|string|null $value): static
     {
-        Validator::oneOf($value, FontStyle::cases(), SvgAttribute::FONT_STYLE);
+        Validator::oneOfEnum($value, FontStyle::class, SvgAttribute::FONT_STYLE);
 
         return $this->addAttribute(SvgAttribute::FONT_STYLE, $value);
     }
@@ -197,7 +184,7 @@ final class Text extends BaseBlock
      */
     public function lengthAdjust(LengthAdjust|string|null $value): static
     {
-        Validator::oneOf($value, LengthAdjust::cases(), SvgAttribute::LENGTH_ADJUST);
+        Validator::oneOfEnum($value, LengthAdjust::class, SvgAttribute::LENGTH_ADJUST);
 
         return $this->addAttribute(SvgAttribute::LENGTH_ADJUST, $value);
     }
@@ -252,7 +239,7 @@ final class Text extends BaseBlock
      */
     public function textAnchor(string|TextAnchor|null $value): static
     {
-        Validator::oneOf($value, TextAnchor::cases(), SvgAttribute::TEXT_ANCHOR);
+        Validator::oneOfEnum($value, TextAnchor::class, SvgAttribute::TEXT_ANCHOR);
 
         return $this->addAttribute(SvgAttribute::TEXT_ANCHOR, $value);
     }
@@ -338,7 +325,7 @@ final class Text extends BaseBlock
      */
     public function writingMode(string|WritingMode|null $value): static
     {
-        Validator::oneOf($value, WritingMode::cases(), SvgAttribute::WRITING_MODE);
+        Validator::oneOfEnum($value, WritingMode::class, SvgAttribute::WRITING_MODE);
 
         return $this->addAttribute(SvgAttribute::WRITING_MODE, $value);
     }

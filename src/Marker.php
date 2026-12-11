@@ -64,7 +64,7 @@ final class Marker extends BaseBlock
      */
     public function markerUnits(MarkerUnits|string|null $value): static
     {
-        Validator::oneOf($value, MarkerUnits::cases(), SvgAttribute::MARKER_UNITS);
+        Validator::oneOfEnum($value, MarkerUnits::class, SvgAttribute::MARKER_UNITS);
 
         return $this->addAttribute(SvgAttribute::MARKER_UNITS, $value);
     }

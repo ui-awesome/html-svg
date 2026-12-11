@@ -34,7 +34,7 @@ trait HasPreserveAspectRatio
      */
     public function preserveAspectRatio(PreserveAspectRatio|string|null $value): static
     {
-        Validator::oneOf($value, PreserveAspectRatio::cases(), SvgAttribute::PRESERVE_ASPECT_RATIO);
+        Validator::oneOfEnum($value, PreserveAspectRatio::class, SvgAttribute::PRESERVE_ASPECT_RATIO);
 
         return $this->addAttribute(SvgAttribute::PRESERVE_ASPECT_RATIO, $value);
     }

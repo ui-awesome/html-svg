@@ -46,7 +46,7 @@ final class ClipPath extends BaseBlock
      */
     public function clipPathUnits(CoordinateUnits|string|null $value): self
     {
-        Validator::oneOf($value, CoordinateUnits::cases(), SvgAttribute::CLIP_PATH_UNITS);
+        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::CLIP_PATH_UNITS);
 
         return $this->addAttribute(SvgAttribute::CLIP_PATH_UNITS, $value);
     }

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.8.1 Under development
 
+- perf: validate enum-backed attributes with `Validator::oneOfEnum()` and require `ui-awesome/html-helper` `^0.7.9`.
+
 ## 0.8.0 December 10, 2026
 
 - chore: update `.gitattributes` and `.gitignore` for improved file handling and exclusions.
