@@ -46,10 +46,10 @@ These behaviors are deliberate; do not "fix" them:
 
 ## Verify the result
 
-Run the code you wrote against the inspected package and its actual dependencies, with explicit failures rather than
-PHP `assert()`, which may be disabled. When the task asks for tests or changes file loading, cover a valid SVG,
-malformed or non-SVG input and title text containing markup, and check viewBox, size, namespace and loaded-attribute
-precedence at the current revision. Preserve supported PHP versions and report missing runtime/tooling rather than
-changing constraints to manufacture a pass. Browser layout and external assets need separate visual checks; report
-browser rendering as unchecked unless it was exercised. Do not install dependencies or modify unrelated files without
-an authorized task.
+Run the code you wrote against the inspected package and its actual dependencies, with explicit failures rather than PHP
+`assert()`, which may be disabled. When the task asks for tests or changes file loading, cover a valid SVG, malformed or
+non-SVG input and title text containing markup, and check viewBox, size, namespace and loaded-attribute precedence at
+the current revision. Preserve supported PHP versions and report missing runtime/tooling rather than changing
+constraints to manufacture a pass. Browser layout and external assets need separate visual checks; report browser
+rendering as unchecked unless it was exercised. Do not install dependencies or modify unrelated files without an
+authorized task.
