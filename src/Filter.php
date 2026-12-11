@@ -45,7 +45,7 @@ final class Filter extends BaseBlock
      */
     public function filterUnits(CoordinateUnits|string|null $value): self
     {
-        Validator::oneOf($value, CoordinateUnits::cases(), SvgAttribute::FILTER_UNITS);
+        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::FILTER_UNITS);
 
         return $this->addAttribute(SvgAttribute::FILTER_UNITS, $value);
     }
@@ -67,7 +67,7 @@ final class Filter extends BaseBlock
      */
     public function primitiveUnits(CoordinateUnits|string|null $value): self
     {
-        Validator::oneOf($value, CoordinateUnits::cases(), SvgAttribute::PRIMITIVE_UNITS);
+        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::PRIMITIVE_UNITS);
 
         return $this->addAttribute(SvgAttribute::PRIMITIVE_UNITS, $value);
     }

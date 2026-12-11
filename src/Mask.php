@@ -45,7 +45,7 @@ final class Mask extends BaseBlock
      */
     public function maskContentUnits(CoordinateUnits|string|null $value): static
     {
-        Validator::oneOf($value, CoordinateUnits::cases(), SvgAttribute::MASK_CONTENT_UNITS);
+        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::MASK_CONTENT_UNITS);
 
         return $this->addAttribute(SvgAttribute::MASK_CONTENT_UNITS, $value);
     }
@@ -67,7 +67,7 @@ final class Mask extends BaseBlock
      */
     public function maskType(MaskType|string|null $value): static
     {
-        Validator::oneOf($value, MaskType::cases(), SvgAttribute::MASK_TYPE);
+        Validator::oneOfEnum($value, MaskType::class, SvgAttribute::MASK_TYPE);
 
         return $this->addAttribute(SvgAttribute::MASK_TYPE, $value);
     }
@@ -89,7 +89,7 @@ final class Mask extends BaseBlock
      */
     public function maskUnits(CoordinateUnits|string|null $value): static
     {
-        Validator::oneOf($value, CoordinateUnits::cases(), SvgAttribute::MASK_UNITS);
+        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::MASK_UNITS);
 
         return $this->addAttribute(SvgAttribute::MASK_UNITS, $value);
     }

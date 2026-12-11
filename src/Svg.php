@@ -23,18 +23,6 @@ use function preg_match;
  * The `<svg>` element defines a new coordinate system and viewport for SVG graphics. It is used as the outermost
  * element of SVG documents, or to embed SVG fragments within HTML or SVG documents.
  *
- * Usage example:
- * ```php
- * use UIAwesome\Html\Svg\{Circle, Svg};
- *
- * echo Svg::tag()
- *     ->xmlns('http://www.w3.org/2000/svg')
- *     ->viewBox('0 0 100 100')
- *     ->title('Circle example')
- *     ->content(Circle::tag()->cx(50)->cy(50)->r(40)->fill('currentColor'))
- *     ->render();
- * ```
- *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/svg
  * {@see Base\BaseSvg} for the base implementation.
  */
@@ -46,15 +34,6 @@ final class Svg extends BaseSvg
      * Accepts a reference of the form `Collection:name` (for example, `Bootstrap5:globe`). Icons resolve against the
      * path `assets/icons/{Collection}/{name}.svg` shipped with this package. Chain additional fluent methods (width,
      * height, fill, ...) before rendering.
-     *
-     * Usage example:
-     * ```php
-     * echo \UIAwesome\Html\Svg\Svg::icon('Bootstrap5:globe')
-     *     ->width(32)
-     *     ->height(32)
-     *     ->fill('currentColor')
-     *     ->render();
-     * ```
      *
      * @param string $reference Icon reference in the form `Collection:name`. Each segment must match `[A-Za-z0-9_-]+`.
      *
@@ -74,11 +53,6 @@ final class Svg extends BaseSvg
      * Accepts a reference of the form `Collection:name` (for example, `Bootstrap5:globe`). Useful when the file path is
      * needed without instantiating a {@see Svg} (for example, when configuring `iconFilePath()` on another
      * component).
-     *
-     * Usage example:
-     * ```php
-     * $component->iconFilePath(\UIAwesome\Html\Svg\Svg::iconPath('Bootstrap5:globe'));
-     * ```
      *
      * @param string $reference Icon reference in the form `Collection:name`. Each segment must match `[A-Za-z0-9_-]+`;
      * references containing path separators, `..`, or empty segments are rejected to keep the resolved path inside the

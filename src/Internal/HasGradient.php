@@ -50,7 +50,7 @@ trait HasGradient
      */
     public function gradientUnits(CoordinateUnits|string|null $value): static
     {
-        Validator::oneOf($value, CoordinateUnits::cases(), SvgAttribute::GRADIENT_UNITS);
+        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::GRADIENT_UNITS);
 
         return $this->addAttribute(SvgAttribute::GRADIENT_UNITS, $value);
     }
@@ -72,7 +72,7 @@ trait HasGradient
      */
     public function spreadMethod(SpreadMethod|string|null $value): static
     {
-        Validator::oneOf($value, SpreadMethod::cases(), SvgAttribute::SPREAD_METHOD);
+        Validator::oneOfEnum($value, SpreadMethod::class, SvgAttribute::SPREAD_METHOD);
 
         return $this->addAttribute(SvgAttribute::SPREAD_METHOD, $value);
     }

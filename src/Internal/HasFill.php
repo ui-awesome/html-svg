@@ -75,7 +75,7 @@ trait HasFill
      */
     public function fillRule(FillRule|string|null $value): static
     {
-        Validator::oneOf($value, FillRule::cases(), SvgAttribute::FILL_RULE);
+        Validator::oneOfEnum($value, FillRule::class, SvgAttribute::FILL_RULE);
 
         return $this->addAttribute(SvgAttribute::FILL_RULE, $value);
     }
