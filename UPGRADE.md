@@ -44,7 +44,7 @@ across several releases, apply them in order, oldest first.
 - **Calls `accesskey()`, `contentEditable()`, `dir()`, `draggable()`, `hidden()`, `itemId()`, `itemProp()`, `itemRef()`,
   `itemScope()`, `itemType()`, `spellcheck()` or `translate()` on an SVG element, or `title()` on any element except
   `Svg`.** They were removed. Hide an element with `style('display: none')` or a class, set the text direction with
-  `style('direction: rtl')`, and name a shape with a `<title>` element in `content()`.
+  `style('direction: rtl')`, and name a shape by wrapping it in `G` with a `<title>` element before it in `content()`.
 - **Type-hints `BaseBlock` or `BaseVoid` for an SVG element.** Use `uiawesome\html\core\element\BaseContainer` for an
   element with content, or `uiawesome\html\core\base\BaseTag` for any element.
 - **Extends or type-hints `Base\BaseSvg`.** Use `Svg`. It is final.
