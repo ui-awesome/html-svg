@@ -25,40 +25,36 @@
         }
     ],
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "ext-dom": "*",
         "ext-libxml": "*",
-        "ui-awesome/html-attribute": "^0.8.3",
-        "ui-awesome/html-contracts": "^0.2.3",
-        "ui-awesome/html-core": "^0.9.0",
-        "ui-awesome/html-helper": "^0.7.9",
-        "ui-awesome/html-interop": "^0.4",
-        "ui-awesome/html-mixin": "^0.8.3",
-        "ui-awesome/svg-sanitizer": "^0.1"
+        "ui-awesome/html-core": "^0.10",
+        "ui-awesome/html-helper": "^0.9",
+        "ui-awesome/svg-sanitizer": "^0.3"
     },
     "require-dev": {
         "infection/infection": "^0.35",
-        "maglnet/composer-require-checker": "^4.1",
-        "php-forge/coding-standard": "^0.3",
+        "php-forge/coding-standard": "^0.4",
         "php-forge/support": "^0.3",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.2",
-        "phpstan/phpstan-strict-rules": "^2.0",
-        "phpunit/phpunit": "^12.5"
+        "phpstan/phpstan-strict-rules": "^2.0.3",
+        "phpunit/phpunit": "^12.5",
+        "ui-awesome/theme": "^0.1"
     },
     "autoload": {
         "psr-4": {
-            "UIAwesome\\Html\\Svg\\": "src"
+            "uiawesome\\html\\svg\\": "src"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "UIAwesome\\Html\\Svg\\Tests\\": "tests"
+            "uiawesome\\html\\svg\\tests\\": "tests"
         }
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.9.x-dev"
+            "dev-main": "0.10.x-dev"
         },
         "skills": {
             "source": "skills"

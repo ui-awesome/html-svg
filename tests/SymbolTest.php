@@ -2,27 +2,23 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Symbol;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{PreserveAspectRatio, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\Symbol;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\PreserveAspectRatio;
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Symbol} element rendering, content, and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Symbol::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Symbol::tag()}.
  *
  * {@see Symbol} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class SymbolTest extends TestCase
@@ -35,24 +31,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->addAriaAttribute('pressed', true)->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <symbol aria-pressed="true">
-            value
-            </symbol>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->addAriaAttribute(Aria::PRESSED, true)->content('value')->render(),
-            ),
+            Symbol::tag()
+                ->addAriaAttribute('pressed', true)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -65,24 +47,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->addDataAttribute('value', 'value')->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <symbol data-value="value">
-            value
-            </symbol>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->addDataAttribute(Data::VALUE, 'value')->content('value')->render(),
-            ),
+            Symbol::tag()
+                ->addDataAttribute('value', 'value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -95,18 +63,16 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->content('value')
-                    ->render(),
-            ),
+            Symbol::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +85,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->attributes(['class' => 'value'])->content('value')->render(),
-            ),
+            Symbol::tag()
+                ->attributes(['class' => 'value'])
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -134,9 +101,7 @@ final class SymbolTest extends TestCase
             Content
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->begin() . 'Content' . Symbol::end(),
-            ),
+            Symbol::tag()->begin() . 'Content' . Symbol::end(),
             "Failed asserting that element renders correctly with 'begin()' and 'end()' methods.",
         );
     }
@@ -149,9 +114,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->class('icon-template')->content('value')->render(),
-            ),
+            Symbol::tag()
+                ->class('icon-template')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -164,9 +130,9 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->render(),
             'Failed asserting that element renders correctly with default values.',
         );
     }
@@ -179,53 +145,11 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <symbol class="default-class">
-            value
-            </symbol>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag(['class' => 'default-class'])->content('value')->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.symbol',
-                    new Cookbook(new Call('class', 'default-class')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <symbol class="default-class">
-            value
-            </symbol>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()
-                    ->config($config, new ComponentContext('symbol'))
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
         );
     }
 
@@ -237,9 +161,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->height(10)->content('value')->render(),
-            ),
+            Symbol::tag()
+                ->height(10)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'height' attribute.",
         );
     }
@@ -252,14 +177,15 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->id('myDot')->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->id('myDot')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
@@ -267,9 +193,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->lang(Language::SPANISH)->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -282,9 +209,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->opacity('0.5')->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -297,9 +225,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->preserveAspectRatio('xMidYMid meet')->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->preserveAspectRatio('xMidYMid meet')
+                ->render(),
             "Failed asserting that element renders correctly with 'preserveAspectRatio' attribute.",
         );
     }
@@ -312,9 +241,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->preserveAspectRatio(PreserveAspectRatio::X_MIN_Y_MIN_SLICE)->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->preserveAspectRatio(PreserveAspectRatio::X_MIN_Y_MIN_SLICE)
+                ->render(),
             "Failed asserting that element renders correctly with 'preserveAspectRatio' attribute using enum.",
         );
     }
@@ -327,9 +257,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->refX(5)->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->refX(5)
+                ->render(),
             "Failed asserting that element renders correctly with 'refX' attribute.",
         );
     }
@@ -342,9 +273,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->refY(2.5)->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->refY(2.5)
+                ->render(),
             "Failed asserting that element renders correctly with 'refY' attribute.",
         );
     }
@@ -357,9 +289,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->role('banner')->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -372,9 +305,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->role(Role::BANNER)->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -387,9 +321,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->style('test-value')->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
@@ -402,10 +337,29 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->tabIndex(3)->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->tabIndex(3)
+                ->render(),
             "Failed asserting that element renders correctly with 'tabindex' attribute.",
+        );
+    }
+
+    public function testRenderWithTheme(): void
+    {
+        $theme = Theme::compose()->with(Part::ELEMENT, ['class' => 'default-class']);
+
+        self::assertEquals(
+            <<<HTML
+            <symbol class="default-class">
+            value
+            </symbol>
+            HTML,
+            Symbol::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->content('value')
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -417,9 +371,7 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Symbol::tag()->content('value'),
-            ),
+            (string) Symbol::tag()->content('value'),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -432,39 +384,36 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->transform('rotate(45)')->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithUserOverridesConfigDefaults(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.symbol',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <symbol class="from-global" id="id-user">
+            <symbol class="from-theme" id="id-user">
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()
-                    ->config($config, new ComponentContext('symbol'))
-                    ->id('id-user')
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Symbol::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->content('value')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -476,9 +425,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->viewBox('0 0 2 2')->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->viewBox('0 0 2 2')
+                ->render(),
             "Failed asserting that element renders correctly with 'viewBox' attribute.",
         );
     }
@@ -491,9 +441,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->width(10)->content('value')->render(),
-            ),
+            Symbol::tag()
+                ->width(10)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'width' attribute.",
         );
     }
@@ -506,9 +457,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->x('10')->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->x('10')
+                ->render(),
             "Failed asserting that element renders correctly with 'x' attribute.",
         );
     }
@@ -521,9 +473,10 @@ final class SymbolTest extends TestCase
             value
             </symbol>
             HTML,
-            LineEndingNormalizer::normalize(
-                Symbol::tag()->content('value')->y('20')->render(),
-            ),
+            Symbol::tag()
+                ->content('value')
+                ->y('20')
+                ->render(),
             "Failed asserting that element renders correctly with 'y' attribute.",
         );
     }
@@ -534,7 +487,7 @@ final class SymbolTest extends TestCase
 
         self::assertNotSame(
             $symbol,
-            $symbol->height(''),
+            $symbol->height(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -544,57 +497,43 @@ final class SymbolTest extends TestCase
         );
         self::assertNotSame(
             $symbol,
-            $symbol->preserveAspectRatio(''),
+            $symbol->preserveAspectRatio(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $symbol,
-            $symbol->refX(''),
+            $symbol->refX(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $symbol,
-            $symbol->refY(''),
+            $symbol->refY(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $symbol,
-            $symbol->transform(''),
+            $symbol->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $symbol,
-            $symbol->viewBox(''),
+            $symbol->viewBox(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $symbol,
-            $symbol->width(''),
+            $symbol->width(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $symbol,
-            $symbol->x(''),
+            $symbol->x(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $symbol,
-            $symbol->y(''),
+            $symbol->y(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingPreserveAspectRatioValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::PRESERVE_ASPECT_RATIO->value,
-                implode("', '", Enum::normalizeStringArray(PreserveAspectRatio::cases())),
-            ),
-        );
-
-        Symbol::tag()->preserveAspectRatio('invalid-value');
     }
 }

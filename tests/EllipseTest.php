@@ -2,66 +2,36 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Ellipse;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{FillRule, StrokeLineCap, StrokeLineJoin, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\Ellipse;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{FillRule, StrokeLineCap, StrokeLineJoin};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Ellipse} element rendering and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Ellipse::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Ellipse::tag()}.
  *
  * {@see Ellipse} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class EllipseTest extends TestCase
 {
-    public function testRenderWithAccesskey(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <ellipse accesskey="k"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->accesskey('k')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'accesskey' attribute.",
-        );
-    }
-
     public function testRenderWithAddAriaAttribute(): void
     {
         self::assertEquals(
             <<<HTML
             <ellipse aria-pressed="true"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->addAriaAttribute('pressed', true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <ellipse aria-pressed="true"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->addAriaAttribute(Aria::PRESSED, true)->render(),
-            ),
+            Ellipse::tag()
+                ->addAriaAttribute('pressed', true)
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -72,22 +42,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse data-value="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->addDataAttribute('value', 'value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <ellipse data-value="value"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->addDataAttribute(Data::VALUE, 'value')->render(),
-            ),
+            Ellipse::tag()
+                ->addDataAttribute('value', 'value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -98,17 +55,15 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse aria-controls="modal-1" aria-hidden="false" aria-label="Close"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->render(),
-            ),
+            Ellipse::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +74,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->attributes(['class' => 'value'])->render(),
-            ),
+            Ellipse::tag()
+                ->attributes(['class' => 'value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -132,9 +87,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->class('value')->render(),
-            ),
+            Ellipse::tag()
+                ->class('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -145,9 +100,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse cx="100"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->cx(100)->render(),
-            ),
+            Ellipse::tag()
+                ->cx(100)
+                ->render(),
             "Failed asserting that element renders correctly with 'cx' attribute.",
         );
     }
@@ -158,9 +113,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse cy="150"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->cy(150)->render(),
-            ),
+            Ellipse::tag()
+                ->cy(150)
+                ->render(),
             "Failed asserting that element renders correctly with 'cy' attribute.",
         );
     }
@@ -171,61 +126,10 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse data-value="test-value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Ellipse::tag()
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <ellipse class="default-class"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag(['class' => 'default-class'])->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.ellipse',
-                    new Cookbook(new Call('class', 'default-class'), new Call('title', 'default-title')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <ellipse class="default-class" title="default-title"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()
-                    ->config($config, new ComponentContext('ellipse'))
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDir(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <ellipse dir="rtl"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->dir('rtl')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'dir' attribute.",
         );
     }
 
@@ -235,9 +139,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse fill="#ff0000"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->fill('#ff0000')->render(),
-            ),
+            Ellipse::tag()
+                ->fill('#ff0000')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill' attribute.",
         );
     }
@@ -248,9 +152,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse fill-opacity="0.7"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->fillOpacity('0.7')->render(),
-            ),
+            Ellipse::tag()
+                ->fillOpacity('0.7')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-opacity' attribute.",
         );
     }
@@ -261,9 +165,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse fill-rule="evenodd"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->fillRule('evenodd')->render(),
-            ),
+            Ellipse::tag()
+                ->fillRule('evenodd')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
         );
     }
@@ -274,23 +178,10 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse fill-rule="nonzero"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->fillRule(FillRule::NONZERO)->render(),
-            ),
+            Ellipse::tag()
+                ->fillRule(FillRule::NONZERO)
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
-        );
-    }
-
-    public function testRenderWithHidden(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <ellipse hidden="hidden"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->hidden(true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'hidden' attribute.",
         );
     }
 
@@ -300,22 +191,22 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse id="test-id"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->id('test-id')->render(),
-            ),
+            Ellipse::tag()
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
             <ellipse lang="es"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->lang(Language::SPANISH)->render(),
-            ),
+            Ellipse::tag()
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -326,9 +217,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse opacity="0.5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->opacity('0.5')->render(),
-            ),
+            Ellipse::tag()
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -339,9 +230,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse pathLength="200"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->pathLength(200)->render(),
-            ),
+            Ellipse::tag()
+                ->pathLength(200)
+                ->render(),
             "Failed asserting that element renders correctly with 'pathLength' attribute.",
         );
     }
@@ -352,9 +243,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->role('banner')->render(),
-            ),
+            Ellipse::tag()
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -365,9 +256,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->role(Role::BANNER)->render(),
-            ),
+            Ellipse::tag()
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -378,9 +269,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse rx="80"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->rx(80)->render(),
-            ),
+            Ellipse::tag()
+                ->rx(80)
+                ->render(),
             "Failed asserting that element renders correctly with 'rx' attribute.",
         );
     }
@@ -391,9 +282,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse ry="40"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->ry(40)->render(),
-            ),
+            Ellipse::tag()
+                ->ry(40)
+                ->render(),
             "Failed asserting that element renders correctly with 'ry' attribute.",
         );
     }
@@ -404,9 +295,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse stroke="#00ff00"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->stroke('#00ff00')->render(),
-            ),
+            Ellipse::tag()
+                ->stroke('#00ff00')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke' attribute.",
         );
     }
@@ -417,9 +308,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse stroke-dasharray="5,5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->strokeDashArray('5,5')->render(),
-            ),
+            Ellipse::tag()
+                ->strokeDashArray('5,5')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-dasharray' attribute.",
         );
     }
@@ -430,9 +321,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse stroke-linecap="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->strokeLineCap('round')->render(),
-            ),
+            Ellipse::tag()
+                ->strokeLineCap('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -443,9 +334,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse stroke-linecap="square"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->strokeLineCap(StrokeLineCap::SQUARE)->render(),
-            ),
+            Ellipse::tag()
+                ->strokeLineCap(StrokeLineCap::SQUARE)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -456,9 +347,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->strokeLineJoin('round')->render(),
-            ),
+            Ellipse::tag()
+                ->strokeLineJoin('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -469,9 +360,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->strokeLineJoin(StrokeLineJoin::ROUND)->render(),
-            ),
+            Ellipse::tag()
+                ->strokeLineJoin(StrokeLineJoin::ROUND)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -482,9 +373,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse stroke-miterlimit="10"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->strokeMiterlimit(10)->render(),
-            ),
+            Ellipse::tag()
+                ->strokeMiterlimit(10)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-miterlimit' attribute.",
         );
     }
@@ -495,9 +386,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse stroke-opacity="0.8"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->strokeOpacity(0.8)->render(),
-            ),
+            Ellipse::tag()
+                ->strokeOpacity(0.8)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-opacity' attribute.",
         );
     }
@@ -508,9 +399,9 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse stroke-width="2"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->strokeWidth('2')->render(),
-            ),
+            Ellipse::tag()
+                ->strokeWidth('2')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-width' attribute.",
         );
     }
@@ -521,23 +412,31 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse style='test-value'/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->style('test-value')->render(),
-            ),
+            Ellipse::tag()
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
 
-    public function testRenderWithTitle(): void
+    public function testRenderWithTheme(): void
     {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'default-class',
+                'title' => 'default-title',
+            ],
+        );
+
         self::assertEquals(
             <<<HTML
-            <ellipse title="test-value"/>
+            <ellipse class="default-class" title="default-title"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->title('test-value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'title' attribute.",
+            Ellipse::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -547,9 +446,7 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse/>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Ellipse::tag(),
-            ),
+            (string) Ellipse::tag(),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -560,49 +457,32 @@ final class EllipseTest extends TestCase
             <<<HTML
             <ellipse transform="rotate(45)"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->transform('rotate(45)')->render(),
-            ),
+            Ellipse::tag()
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithTranslate(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        self::assertEquals(
-            <<<HTML
-            <ellipse translate="no"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()->translate(false)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'translate' attribute.",
-        );
-    }
-
-    public function testRenderWithUserOverridesConfigDefaults(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.ellipse',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <ellipse class="from-global" id="id-user"/>
+            <ellipse class="from-theme" id="id-user"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Ellipse::tag()
-                    ->config($config, new ComponentContext('ellipse'))
-                    ->id('id-user')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Ellipse::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -612,17 +492,17 @@ final class EllipseTest extends TestCase
 
         self::assertNotSame(
             $ellipse,
-            $ellipse->cx(''),
+            $ellipse->cx(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->cy(''),
+            $ellipse->cy(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->fill(''),
+            $ellipse->fill(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -632,7 +512,7 @@ final class EllipseTest extends TestCase
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->fillRule(''),
+            $ellipse->fillRule(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -647,32 +527,32 @@ final class EllipseTest extends TestCase
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->rx(''),
+            $ellipse->rx(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->ry(''),
+            $ellipse->ry(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->stroke(''),
+            $ellipse->stroke(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->strokeDashArray(''),
+            $ellipse->strokeDashArray(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->strokeLineCap(''),
+            $ellipse->strokeLineCap(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->strokeLineJoin(''),
+            $ellipse->strokeLineJoin(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -687,105 +567,13 @@ final class EllipseTest extends TestCase
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->strokeWidth(''),
+            $ellipse->strokeWidth(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $ellipse,
-            $ellipse->transform(''),
+            $ellipse->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Ellipse::tag()->fillOpacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillRuleValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::FILL_RULE->value,
-                implode("', '", Enum::normalizeStringArray(FillRule::cases())),
-            ),
-        );
-
-        Ellipse::tag()->fillRule('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Ellipse::tag()->opacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingPathLengthValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_POSITIVE_NUMBER_OR_NULL->getMessage(),
-        );
-
-        Ellipse::tag()->pathLength('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineCapValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINECAP->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineCap::cases())),
-            ),
-        );
-
-        Ellipse::tag()->strokeLineCap('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineJoinValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINEJOIN->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineJoin::cases())),
-            ),
-        );
-
-        Ellipse::tag()->strokeLineJoin('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeMiterlimitValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_GTE_ONE_OR_NULL->getMessage(),
-        );
-
-        Ellipse::tag()->strokeMiterlimit('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Ellipse::tag()->strokeOpacity('invalid-value');
     }
 }

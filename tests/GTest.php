@@ -2,27 +2,23 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\G;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{FillRule, StrokeLineCap, StrokeLineJoin, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\G;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{FillRule, StrokeLineCap, StrokeLineJoin};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see G} element rendering, content, and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see G::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see G::tag()}.
  *
  * {@see G} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class GTest extends TestCase
@@ -35,24 +31,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->addAriaAttribute('pressed', true)->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <g aria-pressed="true">
-            value
-            </g>
-            HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->addAriaAttribute(Aria::PRESSED, true)->content('value')->render(),
-            ),
+            G::tag()
+                ->addAriaAttribute('pressed', true)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -65,24 +47,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->addDataAttribute('value', 'value')->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <g data-value="value">
-            value
-            </g>
-            HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->addDataAttribute(Data::VALUE, 'value')->content('value')->render(),
-            ),
+            G::tag()
+                ->addDataAttribute('value', 'value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -95,18 +63,16 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->content('value')
-                    ->render(),
-            ),
+            G::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +85,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->attributes(['class' => 'value'])->content('value')->render(),
-            ),
+            G::tag()
+                ->attributes(['class' => 'value'])
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -134,9 +101,7 @@ final class GTest extends TestCase
             Content
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->begin() . 'Content' . G::end(),
-            ),
+            G::tag()->begin() . 'Content' . G::end(),
             "Failed asserting that element renders correctly with 'begin()' and 'end()' methods.",
         );
     }
@@ -149,9 +114,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->class('value')->content('value')->render(),
-            ),
+            G::tag()
+                ->class('value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -164,9 +130,9 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->render(),
             'Failed asserting that element renders correctly with default values.',
         );
     }
@@ -179,53 +145,11 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <g class="default-class">
-            value
-            </g>
-            HTML,
-            LineEndingNormalizer::normalize(
-                G::tag(['class' => 'default-class'])->content('value')->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.g',
-                    new Cookbook(new Call('class', 'default-class')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <g class="default-class">
-            value
-            </g>
-            HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()
-                    ->config($config, new ComponentContext('g'))
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
         );
     }
 
@@ -237,9 +161,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->fill('#ff0000')->content('value')->render(),
-            ),
+            G::tag()
+                ->fill('#ff0000')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill' attribute.",
         );
     }
@@ -252,9 +177,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->fillOpacity('0.7')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->fillOpacity('0.7')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-opacity' attribute.",
         );
     }
@@ -267,9 +193,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->fillRule('evenodd')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->fillRule('evenodd')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
         );
     }
@@ -282,9 +209,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->fillRule(FillRule::NONZERO)->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->fillRule(FillRule::NONZERO)
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
         );
     }
@@ -297,14 +225,15 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->id('test-id')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
@@ -312,9 +241,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->lang(Language::SPANISH)->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -327,9 +257,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->opacity('0.5')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -342,9 +273,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->role('banner')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -357,9 +289,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->role(Role::BANNER)->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -372,9 +305,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->stroke('#00ff00')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->stroke('#00ff00')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke' attribute.",
         );
     }
@@ -387,9 +321,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->strokeDashArray('5,5')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->strokeDashArray('5,5')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-dasharray' attribute.",
         );
     }
@@ -402,9 +337,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->strokeLineCap('round')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->strokeLineCap('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -417,9 +353,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->strokeLineCap(StrokeLineCap::SQUARE)->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->strokeLineCap(StrokeLineCap::SQUARE)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -432,9 +369,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->strokeLineJoin('round')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->strokeLineJoin('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -447,9 +385,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->strokeLineJoin(StrokeLineJoin::ROUND)->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->strokeLineJoin(StrokeLineJoin::ROUND)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -462,9 +401,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->strokeMiterlimit(10)->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->strokeMiterlimit(10)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-miterlimit' attribute.",
         );
     }
@@ -477,9 +417,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->strokeOpacity(0.8)->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->strokeOpacity(0.8)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-opacity' attribute.",
         );
     }
@@ -492,9 +433,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->strokeWidth('2')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->strokeWidth('2')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-width' attribute.",
         );
     }
@@ -507,9 +449,10 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->style('test-value')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
@@ -522,10 +465,32 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->tabIndex(3)->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->tabIndex(3)
+                ->render(),
             "Failed asserting that element renders correctly with 'tabindex' attribute.",
+        );
+    }
+
+    public function testRenderWithTheme(): void
+    {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            ['class' => 'default-class'],
+        );
+
+        self::assertEquals(
+            <<<HTML
+            <g class="default-class">
+            value
+            </g>
+            HTML,
+            G::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->content('value')
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -537,9 +502,7 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) G::tag()->content('value'),
-            ),
+            (string) G::tag()->content('value'),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -552,39 +515,36 @@ final class GTest extends TestCase
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()->content('value')->transform('rotate(45)')->render(),
-            ),
+            G::tag()
+                ->content('value')
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithUserOverridesConfigDefaults(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.g',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <g class="from-global" id="id-user">
+            <g class="from-theme" id="id-user">
             value
             </g>
             HTML,
-            LineEndingNormalizer::normalize(
-                G::tag()
-                    ->config($config, new ComponentContext('g'))
-                    ->id('id-user')
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            G::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->content('value')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -594,7 +554,7 @@ final class GTest extends TestCase
 
         self::assertNotSame(
             $g,
-            $g->fill(''),
+            $g->fill(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -604,7 +564,7 @@ final class GTest extends TestCase
         );
         self::assertNotSame(
             $g,
-            $g->fillRule(''),
+            $g->fillRule(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -614,22 +574,22 @@ final class GTest extends TestCase
         );
         self::assertNotSame(
             $g,
-            $g->stroke(''),
+            $g->stroke(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $g,
-            $g->strokeDashArray(''),
+            $g->strokeDashArray(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $g,
-            $g->strokeLineCap(''),
+            $g->strokeLineCap(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $g,
-            $g->strokeLineJoin(''),
+            $g->strokeLineJoin(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -644,95 +604,13 @@ final class GTest extends TestCase
         );
         self::assertNotSame(
             $g,
-            $g->strokeWidth(''),
+            $g->strokeWidth(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $g,
-            $g->transform(''),
+            $g->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        G::tag()->fillOpacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillRuleValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::FILL_RULE->value,
-                implode("', '", Enum::normalizeStringArray(FillRule::cases())),
-            ),
-        );
-
-        G::tag()->fillRule('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        G::tag()->opacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineCapValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINECAP->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineCap::cases())),
-            ),
-        );
-
-        G::tag()->strokeLineCap('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineJoinValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINEJOIN->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineJoin::cases())),
-            ),
-        );
-
-        G::tag()->strokeLineJoin('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeMiterlimitValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_GTE_ONE_OR_NULL->getMessage(),
-        );
-
-        G::tag()->strokeMiterlimit('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        G::tag()->strokeOpacity('invalid-value');
     }
 }

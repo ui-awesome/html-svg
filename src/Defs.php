@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseBlock;
-use UIAwesome\Html\Svg\Tag\SvgBlock;
+use Override;
+use uiawesome\html\core\element\BaseContainer;
+use uiawesome\html\svg\tag\SvgBlock;
 
 /**
  * Represents the SVG `<defs>` (defs) element for defining graphical object definitions.
@@ -18,9 +19,9 @@ use UIAwesome\Html\Svg\Tag\SvgBlock;
  * `<defs>` element are not rendered directly.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/defs
- * {@see BaseBlock} for the base block-level implementation.
+ * {@see BaseContainer} for the base implementation.
  */
-final class Defs extends BaseBlock
+final class Defs extends BaseContainer
 {
     /**
      * Returns the tag enumeration for the `<defs>` element.
@@ -29,6 +30,7 @@ final class Defs extends BaseBlock
      *
      * {@see SvgBlock} for valid SVG block-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgBlock::DEFS;

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
 use InvalidArgumentException;
-use UIAwesome\Html\Core\Element\BaseBlock;
-use UIAwesome\Html\Helper\Validator;
-use UIAwesome\Html\Svg\Internal\{HasDimensions, HasPosition};
-use UIAwesome\Html\Svg\Tag\SvgBlock;
-use UIAwesome\Html\Svg\Values\{CoordinateUnits, SvgAttribute};
+use Override;
+use uiawesome\html\core\element\BaseContainer;
+use uiawesome\html\svg\internal\{HasDimensions, HasPosition, SvgSyntax};
+use uiawesome\html\svg\tag\SvgBlock;
+use uiawesome\html\svg\values\{CoordinateUnits, SvgAttribute};
 
 /**
  * Represents the SVG `<filter>` (filter) element for defining filter effects.
@@ -21,17 +21,15 @@ use UIAwesome\Html\Svg\Values\{CoordinateUnits, SvgAttribute};
  * The `<filter>` element defines a filter that can be applied to other elements.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/filter
- * {@see BaseBlock} for the base block-level implementation.
+ * {@see BaseContainer} for the base implementation.
  */
-final class Filter extends BaseBlock
+final class Filter extends BaseContainer
 {
     use HasDimensions;
     use HasPosition;
 
     /**
      * Sets the `filterUnits` attribute for the `<filter>` element.
-     *
-     * Creates a new instance with the specified filter units value for the rendered `<filter>` element.
      *
      * @param CoordinateUnits|string|null $value Filter units value (for example, 'objectBoundingBox' or
      * 'userSpaceOnUse').
@@ -45,15 +43,13 @@ final class Filter extends BaseBlock
      */
     public function filterUnits(CoordinateUnits|string|null $value): self
     {
-        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::FILTER_UNITS);
+        SvgSyntax::exactKeyword($value, CoordinateUnits::class, SvgAttribute::FILTER_UNITS);
 
         return $this->addAttribute(SvgAttribute::FILTER_UNITS, $value);
     }
 
     /**
      * Sets the `primitiveUnits` attribute for the `<filter>` element.
-     *
-     * Creates a new instance with the specified primitive units value for the rendered `<filter>` element.
      *
      * @param CoordinateUnits|string|null $value Primitive units value (for example, 'objectBoundingBox' or
      * 'userSpaceOnUse').
@@ -67,7 +63,7 @@ final class Filter extends BaseBlock
      */
     public function primitiveUnits(CoordinateUnits|string|null $value): self
     {
-        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::PRIMITIVE_UNITS);
+        SvgSyntax::exactKeyword($value, CoordinateUnits::class, SvgAttribute::PRIMITIVE_UNITS);
 
         return $this->addAttribute(SvgAttribute::PRIMITIVE_UNITS, $value);
     }
@@ -79,6 +75,7 @@ final class Filter extends BaseBlock
      *
      * {@see SvgBlock} for valid SVG block-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgBlock::FILTER;

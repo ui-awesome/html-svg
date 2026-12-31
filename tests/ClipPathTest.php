@@ -2,27 +2,26 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\ClipPath;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{CoordinateUnits, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\helper\Enum;
+use uiawesome\html\helper\exception\Message;
+use uiawesome\html\svg\ClipPath;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{CoordinateUnits, SvgAttribute};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see ClipPath} element rendering, content, and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see ClipPath::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see ClipPath::tag()}.
  *
  * {@see ClipPath} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class ClipPathTest extends TestCase
@@ -35,24 +34,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->addAriaAttribute('pressed', true)->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <clipPath aria-pressed="true">
-            value
-            </clipPath>
-            HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->addAriaAttribute(Aria::PRESSED, true)->content('value')->render(),
-            ),
+            ClipPath::tag()
+                ->addAriaAttribute('pressed', true)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -65,24 +50,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->addDataAttribute('value', 'value')->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <clipPath data-value="value">
-            value
-            </clipPath>
-            HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->addDataAttribute(Data::VALUE, 'value')->content('value')->render(),
-            ),
+            ClipPath::tag()
+                ->addDataAttribute('value', 'value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -95,18 +66,16 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->content('value')
-                    ->render(),
-            ),
+            ClipPath::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +88,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->attributes(['class' => 'value'])->content('value')->render(),
-            ),
+            ClipPath::tag()
+                ->attributes(['class' => 'value'])
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -134,9 +104,7 @@ final class ClipPathTest extends TestCase
             Content
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->begin() . 'Content' . ClipPath::end(),
-            ),
+            ClipPath::tag()->begin() . 'Content' . ClipPath::end(),
             "Failed asserting that element renders correctly with 'begin()' and 'end()' methods.",
         );
     }
@@ -149,9 +117,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->class('value')->content('value')->render(),
-            ),
+            ClipPath::tag()
+                ->class('value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -164,9 +133,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->clipPathUnits('userSpaceOnUse')->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->clipPathUnits('userSpaceOnUse')
+                ->render(),
             "Failed asserting that element renders correctly with 'clipPathUnits' attribute.",
         );
     }
@@ -179,9 +149,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->clipPathUnits(CoordinateUnits::OBJECT_BOUNDING_BOX)->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->clipPathUnits(CoordinateUnits::OBJECT_BOUNDING_BOX)
+                ->render(),
             "Failed asserting that element renders correctly with 'clipPathUnits' attribute using enum.",
         );
     }
@@ -194,9 +165,9 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->render(),
             'Failed asserting that element renders correctly with default values.',
         );
     }
@@ -209,53 +180,11 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <clipPath class="default-class">
-            value
-            </clipPath>
-            HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag(['class' => 'default-class'])->content('value')->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.clipPath',
-                    new Cookbook(new Call('class', 'default-class')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <clipPath class="default-class">
-            value
-            </clipPath>
-            HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()
-                    ->config($config, new ComponentContext('clipPath'))
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
         );
     }
 
@@ -267,14 +196,15 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->id('test-id')->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
@@ -282,9 +212,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->lang(Language::SPANISH)->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -297,9 +228,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->opacity('0.5')->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -312,9 +244,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->role('banner')->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -327,9 +260,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->role(Role::BANNER)->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -342,9 +276,10 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->style('test-value')->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
@@ -357,10 +292,32 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->tabIndex(3)->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->tabIndex(3)
+                ->render(),
             "Failed asserting that element renders correctly with 'tabindex' attribute.",
+        );
+    }
+
+    public function testRenderWithTheme(): void
+    {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            ['class' => 'default-class'],
+        );
+
+        self::assertEquals(
+            <<<HTML
+            <clipPath class="default-class">
+            value
+            </clipPath>
+            HTML,
+            ClipPath::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->content('value')
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -372,9 +329,7 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) ClipPath::tag()->content('value'),
-            ),
+            (string) ClipPath::tag()->content('value'),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -387,39 +342,30 @@ final class ClipPathTest extends TestCase
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()->content('value')->transform('rotate(45)')->render(),
-            ),
+            ClipPath::tag()
+                ->content('value')
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithUserOverridesConfigDefaults(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.clipPath',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
-        );
+        $theme = Theme::compose()->with(Part::ELEMENT, ['class' => 'from-theme', 'id' => 'id-theme']);
 
         self::assertEquals(
             <<<HTML
-            <clipPath class="from-global" id="id-user">
+            <clipPath class="from-theme" id="id-user">
             value
             </clipPath>
             HTML,
-            LineEndingNormalizer::normalize(
-                ClipPath::tag()
-                    ->config($config, new ComponentContext('clipPath'))
-                    ->id('id-user')
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            ClipPath::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->content('value')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -429,7 +375,7 @@ final class ClipPathTest extends TestCase
 
         self::assertNotSame(
             $clipPath,
-            $clipPath->clipPathUnits(''),
+            $clipPath->clipPathUnits(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -439,7 +385,7 @@ final class ClipPathTest extends TestCase
         );
         self::assertNotSame(
             $clipPath,
-            $clipPath->transform(''),
+            $clipPath->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
     }

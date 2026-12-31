@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseVoid;
-use UIAwesome\Html\Svg\Internal\{HasDimensions, HasHref, HasOpacity, HasPosition, HasTransform, RendersEmptySvg};
-use UIAwesome\Html\Svg\Tag\SvgVoid;
+use Override;
+use uiawesome\html\svg\internal\{BaseSvgVoid, HasDimensions, HasHref, HasOpacity, HasPosition, HasTransform};
+use uiawesome\html\svg\tag\SvgVoid;
 
 /**
  * Represents the SVG `<use>` (use) element for referencing and reusing SVG fragments.
@@ -18,16 +18,15 @@ use UIAwesome\Html\Svg\Tag\SvgVoid;
  * The `<use>` element references an existing element and renders it at the specified location.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/use
- * {@see BaseVoid} for the base implementation.
+ * {@see BaseSvgVoid} for the base implementation.
  */
-final class Uses extends BaseVoid
+final class Uses extends BaseSvgVoid
 {
     use HasDimensions;
     use HasHref;
     use HasOpacity;
     use HasPosition;
     use HasTransform;
-    use RendersEmptySvg;
 
     /**
      * Returns the tag enumeration for the `<use>` element.
@@ -36,6 +35,7 @@ final class Uses extends BaseVoid
      *
      * {@see SvgVoid} for valid SVG void-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgVoid::USES;

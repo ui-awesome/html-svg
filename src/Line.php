@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseVoid;
-use UIAwesome\Html\Svg\Internal\{
+use Override;
+use uiawesome\html\svg\internal\{
+    BaseSvgVoid,
     HasEndpoints,
     HasFill,
     HasOpacity,
     HasPathLength,
     HasStroke,
     HasTransform,
-    RendersEmptySvg,
 };
-use UIAwesome\Html\Svg\Tag\SvgVoid;
+use uiawesome\html\svg\tag\SvgVoid;
 
 /**
  * Represents the SVG `<line>` (line) element for rendering straight lines.
@@ -26,9 +26,9 @@ use UIAwesome\Html\Svg\Tag\SvgVoid;
  * The `<line>` element is an SVG basic shape used to draw a straight line between two points.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/line
- * {@see BaseVoid} for the base implementation.
+ * {@see BaseSvgVoid} for the base implementation.
  */
-final class Line extends BaseVoid
+final class Line extends BaseSvgVoid
 {
     use HasEndpoints;
     use HasFill;
@@ -36,7 +36,6 @@ final class Line extends BaseVoid
     use HasPathLength;
     use HasStroke;
     use HasTransform;
-    use RendersEmptySvg;
 
     /**
      * Returns the tag enumeration for the `<line>` element.
@@ -45,6 +44,7 @@ final class Line extends BaseVoid
      *
      * {@see SvgVoid} for valid SVG void-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgVoid::LINE;

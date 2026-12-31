@@ -2,20 +2,12 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseVoid;
-use UIAwesome\Html\Svg\Internal\{
-    HasFill,
-    HasOpacity,
-    HasPathLength,
-    HasPoints,
-    HasStroke,
-    HasTransform,
-    RendersEmptySvg,
-};
-use UIAwesome\Html\Svg\Tag\SvgVoid;
+use Override;
+use uiawesome\html\svg\internal\{BaseSvgVoid, HasFill, HasOpacity, HasPathLength, HasPoints, HasStroke, HasTransform};
+use uiawesome\html\svg\tag\SvgVoid;
 
 /**
  * Represents the SVG `<polyline>` (polyline) element for rendering polylines.
@@ -26,9 +18,9 @@ use UIAwesome\Html\Svg\Tag\SvgVoid;
  * The `<polyline>` element is an SVG basic shape used to create a series of connected line segments.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/polyline
- * {@see BaseVoid} for the base implementation.
+ * {@see BaseSvgVoid} for the base implementation.
  */
-final class Polyline extends BaseVoid
+final class Polyline extends BaseSvgVoid
 {
     use HasFill;
     use HasOpacity;
@@ -36,7 +28,6 @@ final class Polyline extends BaseVoid
     use HasPoints;
     use HasStroke;
     use HasTransform;
-    use RendersEmptySvg;
 
     /**
      * Returns the tag enumeration for the `<polyline>` element.
@@ -45,6 +36,7 @@ final class Polyline extends BaseVoid
      *
      * {@see SvgVoid} for valid SVG void-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgVoid::POLYLINE;

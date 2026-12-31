@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseVoid;
-use UIAwesome\Html\Svg\Internal\{HasFill, HasOpacity, HasPathLength, HasStroke, HasTransform, RendersEmptySvg};
-use UIAwesome\Html\Svg\Tag\SvgVoid;
-use UIAwesome\Html\Svg\Values\SvgAttribute;
+use Override;
+use uiawesome\html\svg\internal\{BaseSvgVoid, HasFill, HasOpacity, HasPathLength, HasStroke, HasTransform};
+use uiawesome\html\svg\tag\SvgVoid;
+use uiawesome\html\svg\values\SvgAttribute;
 
 /**
  * Represents the SVG `<path>` (path) element for rendering complex shapes.
@@ -20,25 +20,22 @@ use UIAwesome\Html\Svg\Values\SvgAttribute;
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/path
  */
-final class Path extends BaseVoid
+final class Path extends BaseSvgVoid
 {
     use HasFill;
     use HasOpacity;
     use HasPathLength;
     use HasStroke;
     use HasTransform;
-    use RendersEmptySvg;
 
     /**
      * Sets the SVG `d` attribute for the element.
-     *
-     * Creates a new instance with the specified path data value for the rendered element.
      *
      * @param string|null $value Path data string (for example, 'M10 10 H 90 V 90 H 10 Z', or `null` to unset).
      *
      * @return static New instance with the updated `d` attribute.
      *
-     * @see https://www.w3.org/TR/SVG2/paths.html#DAttribute
+     * @see https://www.w3.org/TR/SVG2/paths.html#TheDProperty
      */
     public function d(string|null $value): static
     {
@@ -52,6 +49,7 @@ final class Path extends BaseVoid
      *
      * {@see SvgVoid} for valid SVG void-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgVoid::PATH;

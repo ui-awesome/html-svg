@@ -2,28 +2,26 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\RadialGradient;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{CoordinateUnits, SpreadMethod, SvgAttribute};
+use uiawesome\html\helper\Enum;
+use uiawesome\html\helper\exception\Message;
+use uiawesome\html\svg\RadialGradient;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{CoordinateUnits, SpreadMethod, SvgAttribute};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see RadialGradient} element rendering, content, and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for
  * {@see RadialGradient::tag()}.
  *
  * {@see RadialGradient} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('radialGradient')]
 final class RadialGradientTest extends TestCase
@@ -36,24 +34,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->addAriaAttribute('pressed', true)->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <radialGradient aria-pressed="true">
-            value
-            </radialGradient>
-            HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->addAriaAttribute(Aria::PRESSED, true)->content('value')->render(),
-            ),
+            RadialGradient::tag()
+                ->addAriaAttribute('pressed', true)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -66,24 +50,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->addDataAttribute('value', 'value')->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <radialGradient data-value="value">
-            value
-            </radialGradient>
-            HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->addDataAttribute(Data::VALUE, 'value')->content('value')->render(),
-            ),
+            RadialGradient::tag()
+                ->addDataAttribute('value', 'value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -96,18 +66,16 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->content('value')
-                    ->render(),
-            ),
+            RadialGradient::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -120,9 +88,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->attributes(['class' => 'value'])->content('value')->render(),
-            ),
+            RadialGradient::tag()
+                ->attributes(['class' => 'value'])
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -135,9 +104,7 @@ final class RadialGradientTest extends TestCase
             Content
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->begin() . 'Content' . RadialGradient::end(),
-            ),
+            RadialGradient::tag()->begin() . 'Content' . RadialGradient::end(),
             "Failed asserting that element renders correctly with 'begin()' and 'end()' methods.",
         );
     }
@@ -150,9 +117,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->class('gradient-style')->content('value')->render(),
-            ),
+            RadialGradient::tag()
+                ->class('gradient-style')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -165,9 +133,9 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->render(),
             'Failed asserting that element renders correctly with default values.',
         );
     }
@@ -180,9 +148,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->cx('50%')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->cx('50%')
+                ->render(),
             "Failed asserting that element renders correctly with 'cx' attribute.",
         );
     }
@@ -195,9 +164,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->cy('50%')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->cy('50%')
+                ->render(),
             "Failed asserting that element renders correctly with 'cy' attribute.",
         );
     }
@@ -210,50 +180,11 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <radialGradient class="default-class">
-            </radialGradient>
-            HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag(['class' => 'default-class'])->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.radialGradient',
-                    new Cookbook(new Call('class', 'default-class')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <radialGradient class="default-class">
-            </radialGradient>
-            HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()
-                    ->config($config, new ComponentContext('radialGradient'))
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
         );
     }
 
@@ -265,9 +196,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->fr('10%')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->fr('10%')
+                ->render(),
             "Failed asserting that element renders correctly with 'fr' attribute.",
         );
     }
@@ -280,9 +212,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->fx('60%')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->fx('60%')
+                ->render(),
             "Failed asserting that element renders correctly with 'fx' attribute.",
         );
     }
@@ -295,9 +228,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->fy('60%')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->fy('60%')
+                ->render(),
             "Failed asserting that element renders correctly with 'fy' attribute.",
         );
     }
@@ -310,9 +244,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->gradientTransform('rotate(90)')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->gradientTransform('rotate(90)')
+                ->render(),
             "Failed asserting that element renders correctly with 'gradientTransform' attribute.",
         );
     }
@@ -325,9 +260,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->gradientUnits('userSpaceOnUse')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->gradientUnits('userSpaceOnUse')
+                ->render(),
             "Failed asserting that element renders correctly with 'gradientUnits' attribute.",
         );
     }
@@ -340,9 +276,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->gradientUnits(CoordinateUnits::OBJECT_BOUNDING_BOX)->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->gradientUnits(CoordinateUnits::OBJECT_BOUNDING_BOX)
+                ->render(),
             "Failed asserting that element renders correctly with 'gradientUnits' attribute using enum.",
         );
     }
@@ -355,9 +292,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->href('#myGradient')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->href('#myGradient')
+                ->render(),
             "Failed asserting that element renders correctly with 'href' attribute.",
         );
     }
@@ -370,9 +308,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->id('gradient1')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->id('gradient1')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
@@ -385,9 +324,9 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->lang('es')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->lang('es')->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -400,9 +339,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->opacity('0.5')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -415,9 +355,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->r('50%')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->r('50%')
+                ->render(),
             "Failed asserting that element renders correctly with 'r' attribute.",
         );
     }
@@ -430,9 +371,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->role('banner')->content('value')->render(),
-            ),
+            RadialGradient::tag()
+                ->role('banner')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -445,9 +387,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->spreadMethod('reflect')->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->spreadMethod('reflect')
+                ->render(),
             "Failed asserting that element renders correctly with 'spreadMethod' attribute.",
         );
     }
@@ -460,9 +403,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->spreadMethod(SpreadMethod::REPEAT)->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->spreadMethod(SpreadMethod::REPEAT)
+                ->render(),
             "Failed asserting that element renders correctly with 'spreadMethod' attribute using enum.",
         );
     }
@@ -475,9 +419,10 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->style('test-value')->content('value')->render(),
-            ),
+            RadialGradient::tag()
+                ->style('test-value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
@@ -490,10 +435,30 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()->content('value')->tabIndex(3)->render(),
-            ),
+            RadialGradient::tag()
+                ->content('value')
+                ->tabIndex(3)
+                ->render(),
             "Failed asserting that element renders correctly with 'tabindex' attribute.",
+        );
+    }
+
+    public function testRenderWithTheme(): void
+    {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            ['class' => 'default-class'],
+        );
+
+        self::assertEquals(
+            <<<HTML
+            <radialGradient class="default-class">
+            </radialGradient>
+            HTML,
+            RadialGradient::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -505,37 +470,31 @@ final class RadialGradientTest extends TestCase
             value
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) RadialGradient::tag()->content('value'),
-            ),
+            (string) RadialGradient::tag()->content('value'),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
 
-    public function testRenderWithUserOverridesConfigDefaults(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.radialGradient',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <radialGradient class="from-global" id="id-user">
+            <radialGradient class="from-theme" id="id-user">
             </radialGradient>
             HTML,
-            LineEndingNormalizer::normalize(
-                RadialGradient::tag()
-                    ->config($config, new ComponentContext('radialGradient'))
-                    ->id('id-user')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            RadialGradient::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -545,42 +504,42 @@ final class RadialGradientTest extends TestCase
 
         self::assertNotSame(
             $gradient,
-            $gradient->cx(''),
+            $gradient->cx(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $gradient,
-            $gradient->cy(''),
+            $gradient->cy(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $gradient,
-            $gradient->fx(''),
+            $gradient->fx(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $gradient,
-            $gradient->fy(''),
+            $gradient->fy(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $gradient,
-            $gradient->fr(''),
+            $gradient->fr(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $gradient,
-            $gradient->gradientUnits(''),
+            $gradient->gradientUnits(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $gradient,
-            $gradient->gradientTransform(''),
+            $gradient->gradientTransform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $gradient,
-            $gradient->href(''),
+            $gradient->href(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -590,12 +549,12 @@ final class RadialGradientTest extends TestCase
         );
         self::assertNotSame(
             $gradient,
-            $gradient->r(''),
+            $gradient->r(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $gradient,
-            $gradient->spreadMethod(''),
+            $gradient->spreadMethod(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
     }
@@ -612,16 +571,6 @@ final class RadialGradientTest extends TestCase
         );
 
         RadialGradient::tag()->gradientUnits('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        RadialGradient::tag()->opacity('invalid-value');
     }
 
     public function testThrowInvalidArgumentExceptionForSettingSpreadMethodValue(): void

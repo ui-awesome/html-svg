@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use PHPUnit\Framework\Attributes\{DataProviderExternal, Group};
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Svg\Svg;
-use UIAwesome\Html\Svg\Tests\Provider\SvgIconProvider;
-use uiawesome\svgsanitizer\Sanitizer;
+use uiawesome\html\svg\Svg;
+use uiawesome\html\svg\tests\provider\SvgIconProvider;
+use uiawesome\svg\sanitizer\Sanitizer;
 
 /**
  * Unit tests for the icons bundled with {@see Svg::icon()}.

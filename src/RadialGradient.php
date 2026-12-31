@@ -2,13 +2,15 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseBlock;
-use UIAwesome\Html\Svg\Internal\{HasCenter, HasGradient, HasHref, HasOpacity, HasRadius};
-use UIAwesome\Html\Svg\Tag\SvgBlock;
-use UIAwesome\Html\Svg\Values\SvgAttribute;
+use InvalidArgumentException;
+use Override;
+use uiawesome\html\core\element\BaseContainer;
+use uiawesome\html\svg\internal\{HasCenter, HasGradient, HasOpacity, HasRadius, SvgSyntax};
+use uiawesome\html\svg\tag\SvgBlock;
+use uiawesome\html\svg\values\SvgAttribute;
 
 /**
  * Represents the SVG `<radialGradient>` element for defining radial gradients.
@@ -19,22 +21,21 @@ use UIAwesome\Html\Svg\Values\SvgAttribute;
  * The `<radialGradient>` element defines a radial gradient that can be referenced by `fill` and `stroke`.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/radialGradient
- * {@see BaseBlock} for the base block-level implementation.
+ * {@see BaseContainer} for the base implementation.
  */
-final class RadialGradient extends BaseBlock
+final class RadialGradient extends BaseContainer
 {
     use HasCenter;
     use HasGradient;
-    use HasHref;
     use HasOpacity;
     use HasRadius;
 
     /**
      * Sets the SVG `fr` attribute for the element.
      *
-     * Creates a new instance with the specified start circle radius value for the rendered element.
-     *
      * @param float|int|string|null $value Start circle radius value (for example, '25', '50%', or `null` to unset).
+     *
+     * @throws InvalidArgumentException If the value is not valid.
      *
      * @return static New instance with the updated `fr` attribute.
      *
@@ -42,13 +43,13 @@ final class RadialGradient extends BaseBlock
      */
     public function fr(float|int|string|null $value): static
     {
+        SvgSyntax::LENGTH->validate($value, SvgAttribute::FR);
+
         return $this->addAttribute(SvgAttribute::FR, $value);
     }
 
     /**
      * Sets the SVG `fx` attribute for the element.
-     *
-     * Creates a new instance with the specified start circle x-coordinate value for the rendered element.
      *
      * @param float|int|string|null $value Start circle x-coordinate value (for example, '50', '50%', or `null` to
      * unset).
@@ -64,8 +65,6 @@ final class RadialGradient extends BaseBlock
 
     /**
      * Sets the SVG `fy` attribute for the element.
-     *
-     * Creates a new instance with the specified start circle y-coordinate value for the rendered element.
      *
      * @param float|int|string|null $value Start circle y-coordinate value (for example, '50', '50%', or `null` to
      * unset).
@@ -86,6 +85,7 @@ final class RadialGradient extends BaseBlock
      *
      * {@see SvgBlock} for valid SVG block-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgBlock::RADIAL_GRADIENT;

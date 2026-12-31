@@ -2,67 +2,39 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Decoding, Fetchpriority, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message as HelperMessage;
-use UIAwesome\Html\Svg\Exception\Message;
-use UIAwesome\Html\Svg\Image;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{PreserveAspectRatio, SvgAttribute};
+use uiawesome\html\core\attribute\values\{Attribute, Decoding, ElementAttribute, Fetchpriority, Role};
+use uiawesome\html\helper\Enum;
+use uiawesome\html\helper\exception\Message as HelperMessage;
+use uiawesome\html\svg\Image;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\PreserveAspectRatio;
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Image} element rendering and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Image::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Image::tag()}.
  *
  * {@see Image} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class ImageTest extends TestCase
 {
-    public function testRenderWithAccesskey(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <image accesskey="k"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->accesskey('k')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'accesskey' attribute.",
-        );
-    }
-
     public function testRenderWithAddAriaAttribute(): void
     {
         self::assertEquals(
             <<<HTML
             <image aria-pressed="true"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->addAriaAttribute('pressed', true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <image aria-pressed="true"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->addAriaAttribute(Aria::PRESSED, true)->render(),
-            ),
+            Image::tag()
+                ->addAriaAttribute('pressed', true)
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -73,22 +45,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image data-value="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->addDataAttribute('value', 'value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <image data-value="value"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->addDataAttribute(Data::VALUE, 'value')->render(),
-            ),
+            Image::tag()
+                ->addDataAttribute('value', 'value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -99,17 +58,15 @@ final class ImageTest extends TestCase
             <<<HTML
             <image aria-controls="modal-1" aria-hidden="false" aria-label="Close"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->render(),
-            ),
+            Image::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -120,9 +77,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->attributes(['class' => 'value'])->render(),
-            ),
+            Image::tag()
+                ->attributes(['class' => 'value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -133,9 +90,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->class('value')->render(),
-            ),
+            Image::tag()
+                ->class('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -146,9 +103,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image data-value="test-value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Image::tag()
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
         );
     }
@@ -159,9 +116,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image decoding="async"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->decoding('async')->render(),
-            ),
+            Image::tag()
+                ->decoding('async')
+                ->render(),
             "Failed asserting that element renders correctly with 'decoding' attribute.",
         );
     }
@@ -172,61 +129,10 @@ final class ImageTest extends TestCase
             <<<HTML
             <image decoding="sync"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->decoding(Decoding::SYNC)->render(),
-            ),
+            Image::tag()
+                ->decoding(Decoding::SYNC)
+                ->render(),
             "Failed asserting that element renders correctly with 'decoding' attribute.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <image class="default-class"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag(['class' => 'default-class'])->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.image',
-                    new Cookbook(new Call('class', 'default-class'), new Call('title', 'default-title')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <image class="default-class" title="default-title"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()
-                    ->config($config, new ComponentContext('image'))
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDir(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <image dir="rtl"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->dir('rtl')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'dir' attribute.",
         );
     }
 
@@ -236,9 +142,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image fetchpriority="high"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->fetchpriority('high')->render(),
-            ),
+            Image::tag()
+                ->fetchpriority('high')
+                ->render(),
             "Failed asserting that element renders correctly with 'fetchpriority' attribute.",
         );
     }
@@ -249,9 +155,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image fetchpriority="low"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->fetchpriority(Fetchpriority::LOW)->render(),
-            ),
+            Image::tag()
+                ->fetchpriority(Fetchpriority::LOW)
+                ->render(),
             "Failed asserting that element renders correctly with 'fetchpriority' attribute.",
         );
     }
@@ -262,23 +168,10 @@ final class ImageTest extends TestCase
             <<<HTML
             <image height="200"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->height('200')->render(),
-            ),
+            Image::tag()
+                ->height('200')
+                ->render(),
             "Failed asserting that element renders correctly with 'height' attribute.",
-        );
-    }
-
-    public function testRenderWithHidden(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <image hidden="hidden"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->hidden(true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'hidden' attribute.",
         );
     }
 
@@ -288,9 +181,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image href="image.png"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->href('image.png')->render(),
-            ),
+            Image::tag()
+                ->href('image.png')
+                ->render(),
             "Failed asserting that element renders correctly with 'href' attribute.",
         );
     }
@@ -301,22 +194,22 @@ final class ImageTest extends TestCase
             <<<HTML
             <image id="test-id"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->id('test-id')->render(),
-            ),
+            Image::tag()
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
             <image lang="es"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->lang(Language::SPANISH)->render(),
-            ),
+            Image::tag()
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -327,9 +220,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image opacity="0.5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->opacity('0.5')->render(),
-            ),
+            Image::tag()
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -340,9 +233,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image preserveAspectRatio="xMidYMid meet"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->preserveAspectRatio('xMidYMid meet')->render(),
-            ),
+            Image::tag()
+                ->preserveAspectRatio('xMidYMid meet')
+                ->render(),
             "Failed asserting that element renders correctly with 'preserveAspectRatio' attribute.",
         );
     }
@@ -353,9 +246,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image preserveAspectRatio="xMinYMin slice"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->preserveAspectRatio(PreserveAspectRatio::X_MIN_Y_MIN_SLICE)->render(),
-            ),
+            Image::tag()
+                ->preserveAspectRatio(PreserveAspectRatio::X_MIN_Y_MIN_SLICE)
+                ->render(),
             "Failed asserting that element renders correctly with 'preserveAspectRatio' attribute.",
         );
     }
@@ -366,9 +259,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->role('banner')->render(),
-            ),
+            Image::tag()
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -379,9 +272,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->role(Role::BANNER)->render(),
-            ),
+            Image::tag()
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -392,23 +285,31 @@ final class ImageTest extends TestCase
             <<<HTML
             <image style='test-value'/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->style('test-value')->render(),
-            ),
+            Image::tag()
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
 
-    public function testRenderWithTitle(): void
+    public function testRenderWithTheme(): void
     {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'default-class',
+                'title' => 'default-title',
+            ],
+        );
+
         self::assertEquals(
             <<<HTML
-            <image title="test-value"/>
+            <image class="default-class" title="default-title"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->title('test-value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'title' attribute.",
+            Image::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -418,9 +319,7 @@ final class ImageTest extends TestCase
             <<<HTML
             <image/>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Image::tag(),
-            ),
+            (string) Image::tag(),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -431,49 +330,32 @@ final class ImageTest extends TestCase
             <<<HTML
             <image transform="rotate(45)"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->transform('rotate(45)')->render(),
-            ),
+            Image::tag()
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithTranslate(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        self::assertEquals(
-            <<<HTML
-            <image translate="no"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->translate(false)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'translate' attribute.",
-        );
-    }
-
-    public function testRenderWithUserOverridesConfigDefaults(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.image',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <image class="from-global" id="id-user"/>
+            <image class="from-theme" id="id-user"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()
-                    ->config($config, new ComponentContext('image'))
-                    ->id('id-user')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Image::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -483,9 +365,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image width="300"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->width('300')->render(),
-            ),
+            Image::tag()
+                ->width('300')
+                ->render(),
             "Failed asserting that element renders correctly with 'width' attribute.",
         );
     }
@@ -496,9 +378,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image x="10"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->x(10)->render(),
-            ),
+            Image::tag()
+                ->x(10)
+                ->render(),
             "Failed asserting that element renders correctly with 'x' attribute.",
         );
     }
@@ -509,9 +391,9 @@ final class ImageTest extends TestCase
             <<<HTML
             <image y="20"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Image::tag()->y(20)->render(),
-            ),
+            Image::tag()
+                ->y(20)
+                ->render(),
             "Failed asserting that element renders correctly with 'y' attribute.",
         );
     }
@@ -522,22 +404,22 @@ final class ImageTest extends TestCase
 
         self::assertNotSame(
             $image,
-            $image->decoding(''),
+            $image->decoding(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $image,
-            $image->fetchpriority(''),
+            $image->fetchpriority(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $image,
-            $image->height(''),
+            $image->height(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $image,
-            $image->href(''),
+            $image->href(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -547,22 +429,22 @@ final class ImageTest extends TestCase
         );
         self::assertNotSame(
             $image,
-            $image->transform(''),
+            $image->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $image,
-            $image->width(''),
+            $image->width(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $image,
-            $image->x(''),
+            $image->x(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $image,
-            $image->y(''),
+            $image->y(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
     }
@@ -573,7 +455,7 @@ final class ImageTest extends TestCase
         $this->expectExceptionMessage(
             HelperMessage::VALUE_NOT_IN_LIST->getMessage(
                 'invalid-value',
-                SvgAttribute::DECODING->value,
+                ElementAttribute::DECODING->value,
                 implode("', '", Enum::normalizeStringArray(Decoding::cases())),
             ),
         );
@@ -587,21 +469,11 @@ final class ImageTest extends TestCase
         $this->expectExceptionMessage(
             HelperMessage::VALUE_NOT_IN_LIST->getMessage(
                 'invalid-value',
-                SvgAttribute::FETCHPRIORITY->value,
+                Attribute::FETCHPRIORITY->value,
                 implode("', '", Enum::normalizeStringArray(Fetchpriority::cases())),
             ),
         );
 
         Image::tag()->fetchpriority('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Image::tag()->opacity('invalid-value');
     }
 }

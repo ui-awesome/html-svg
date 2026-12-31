@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
 use InvalidArgumentException;
-use UIAwesome\Html\Core\Element\BaseBlock;
-use UIAwesome\Html\Helper\Validator;
-use UIAwesome\Html\Svg\Internal\{HasDimensions, HasHref, HasPosition, HasPreserveAspectRatio, HasViewBox};
-use UIAwesome\Html\Svg\Tag\SvgBlock;
-use UIAwesome\Html\Svg\Values\{CoordinateUnits, SvgAttribute};
+use Override;
+use uiawesome\html\core\element\BaseContainer;
+use uiawesome\html\svg\internal\{HasDimensions, HasHref, HasPosition, HasPreserveAspectRatio, HasViewBox, SvgSyntax};
+use uiawesome\html\svg\tag\SvgBlock;
+use uiawesome\html\svg\values\{CoordinateUnits, SvgAttribute};
 
 /**
  * Represents the SVG `<pattern>` element for defining reusable patterns.
@@ -21,9 +21,9 @@ use UIAwesome\Html\Svg\Values\{CoordinateUnits, SvgAttribute};
  * The `<pattern>` element defines a pattern that can be referenced by `fill` and `stroke` attributes.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/pattern
- * {@see BaseBlock} for the base block-level implementation.
+ * {@see BaseContainer} for the base implementation.
  */
-final class Pattern extends BaseBlock
+final class Pattern extends BaseContainer
 {
     use HasDimensions;
     use HasHref;
@@ -33,8 +33,6 @@ final class Pattern extends BaseBlock
 
     /**
      * Sets the SVG `patternContentUnits` attribute for the `<pattern>` element.
-     *
-     * Creates a new instance with the specified pattern content units value for the rendered element.
      *
      * @param CoordinateUnits|string|null $value Pattern content units value (for example, 'userSpaceOnUse',
      * {@see CoordinateUnits} enum, or `null` to unset).
@@ -48,15 +46,13 @@ final class Pattern extends BaseBlock
      */
     public function patternContentUnits(CoordinateUnits|string|null $value): static
     {
-        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::PATTERN_CONTENT_UNITS);
+        SvgSyntax::exactKeyword($value, CoordinateUnits::class, SvgAttribute::PATTERN_CONTENT_UNITS);
 
         return $this->addAttribute(SvgAttribute::PATTERN_CONTENT_UNITS, $value);
     }
 
     /**
      * Sets the SVG `patternTransform` attribute for the `<pattern>` element.
-     *
-     * Creates a new instance with the specified pattern transform value for the rendered element.
      *
      * @param string|null $value Transform value (for example, 'rotate(45)', 'scale(2)', or `null` to unset).
      *
@@ -72,8 +68,6 @@ final class Pattern extends BaseBlock
     /**
      * Sets the SVG `patternUnits` attribute for the `<pattern>` element.
      *
-     * Creates a new instance with the specified pattern units value for the rendered element.
-     *
      * @param CoordinateUnits|string|null $value Pattern units value (for example, 'objectBoundingBox',
      * {@see CoordinateUnits} enum, or `null` to unset).
      *
@@ -86,7 +80,7 @@ final class Pattern extends BaseBlock
      */
     public function patternUnits(CoordinateUnits|string|null $value): static
     {
-        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::PATTERN_UNITS);
+        SvgSyntax::exactKeyword($value, CoordinateUnits::class, SvgAttribute::PATTERN_UNITS);
 
         return $this->addAttribute(SvgAttribute::PATTERN_UNITS, $value);
     }
@@ -98,6 +92,7 @@ final class Pattern extends BaseBlock
      *
      * {@see SvgBlock} for valid SVG block-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgBlock::PATTERN;

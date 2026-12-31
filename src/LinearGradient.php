@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseBlock;
-use UIAwesome\Html\Svg\Internal\{HasEndpoints, HasGradient};
-use UIAwesome\Html\Svg\Tag\SvgBlock;
+use Override;
+use uiawesome\html\core\element\BaseContainer;
+use uiawesome\html\svg\internal\{HasEndpoints, HasGradient};
+use uiawesome\html\svg\tag\SvgBlock;
 
 /**
  * Represents the SVG `<linearGradient>` (linearGradient) element for defining linear gradients.
@@ -18,9 +19,9 @@ use UIAwesome\Html\Svg\Tag\SvgBlock;
  * The `<linearGradient>` element defines a linear gradient with coordinates and gradient attributes.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/linearGradient
- * {@see BaseBlock} for the base block-level implementation.
+ * {@see BaseContainer} for the base implementation.
  */
-final class LinearGradient extends BaseBlock
+final class LinearGradient extends BaseContainer
 {
     use HasEndpoints;
     use HasGradient;
@@ -32,6 +33,7 @@ final class LinearGradient extends BaseBlock
      *
      * {@see SvgBlock} for valid SVG block-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgBlock::LINEAR_GRADIENT;
