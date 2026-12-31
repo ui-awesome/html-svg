@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseBlock;
-use UIAwesome\Html\Svg\Internal\{HasDimensions, HasOpacity, HasPosition, HasTransform};
-use UIAwesome\Html\Svg\Tag\SvgBlock;
+use Override;
+use uiawesome\html\core\element\BaseContainer;
+use uiawesome\html\svg\internal\{HasDimensions, HasOpacity, HasPosition, HasTransform};
+use uiawesome\html\svg\tag\SvgBlock;
 
 /**
  * Represents the SVG `<foreignObject>` (foreignObject) element for rendering foreign content.
@@ -18,9 +19,9 @@ use UIAwesome\Html\Svg\Tag\SvgBlock;
  * The `<foreignObject>` element allows embedding external content within SVG.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/foreignObject
- * {@see BaseBlock} for the base block-level implementation.
+ * {@see BaseContainer} for the base implementation.
  */
-final class ForeignObject extends BaseBlock
+final class ForeignObject extends BaseContainer
 {
     use HasDimensions;
     use HasOpacity;
@@ -34,6 +35,7 @@ final class ForeignObject extends BaseBlock
      *
      * {@see SvgBlock} for valid SVG block-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgBlock::FOREIGN_OBJECT;

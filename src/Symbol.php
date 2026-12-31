@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseBlock;
-use UIAwesome\Html\Svg\Internal\{
+use Override;
+use uiawesome\html\core\element\BaseContainer;
+use uiawesome\html\svg\internal\{
     HasDimensions,
     HasOpacity,
     HasPosition,
@@ -15,7 +16,7 @@ use UIAwesome\Html\Svg\Internal\{
     HasTransform,
     HasViewBox,
 };
-use UIAwesome\Html\Svg\Tag\SvgBlock;
+use uiawesome\html\svg\tag\SvgBlock;
 
 /**
  * Represents the SVG `<symbol>` element for reusable symbol definitions.
@@ -26,9 +27,9 @@ use UIAwesome\Html\Svg\Tag\SvgBlock;
  * The `<symbol>` element defines graphical template objects that can be instantiated with the `<use>` element.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/symbol
- * {@see BaseBlock} for the base block-level implementation.
+ * {@see BaseContainer} for the base implementation.
  */
-final class Symbol extends BaseBlock
+final class Symbol extends BaseContainer
 {
     use HasDimensions;
     use HasOpacity;
@@ -45,6 +46,7 @@ final class Symbol extends BaseBlock
      *
      * {@see SvgBlock} for valid SVG block-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgBlock::SYMBOL;

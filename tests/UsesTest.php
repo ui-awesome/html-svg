@@ -2,64 +2,35 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Svg\Exception\Message;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Uses;
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\Uses;
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Uses} element rendering and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Uses::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Uses::tag()}.
  *
  * {@see Uses} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class UsesTest extends TestCase
 {
-    public function testRenderWithAccesskey(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <use accesskey="k"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->accesskey('k')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'accesskey' attribute.",
-        );
-    }
-
     public function testRenderWithAddAriaAttribute(): void
     {
         self::assertEquals(
             <<<HTML
             <use aria-pressed="true"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->addAriaAttribute('pressed', true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <use aria-pressed="true"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->addAriaAttribute(Aria::PRESSED, true)->render(),
-            ),
+            Uses::tag()
+                ->addAriaAttribute('pressed', true)
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -70,22 +41,9 @@ final class UsesTest extends TestCase
             <<<HTML
             <use data-value="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->addDataAttribute('value', 'value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <use data-value="value"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->addDataAttribute(Data::VALUE, 'value')->render(),
-            ),
+            Uses::tag()
+                ->addDataAttribute('value', 'value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -96,17 +54,15 @@ final class UsesTest extends TestCase
             <<<HTML
             <use aria-controls="modal-1" aria-hidden="false" aria-label="Close"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->render(),
-            ),
+            Uses::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -117,9 +73,9 @@ final class UsesTest extends TestCase
             <<<HTML
             <use class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->attributes(['class' => 'value'])->render(),
-            ),
+            Uses::tag()
+                ->attributes(['class' => 'value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -130,9 +86,9 @@ final class UsesTest extends TestCase
             <<<HTML
             <use class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->class('value')->render(),
-            ),
+            Uses::tag()
+                ->class('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -143,61 +99,10 @@ final class UsesTest extends TestCase
             <<<HTML
             <use data-value="test-value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Uses::tag()
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <use class="default-class"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag(['class' => 'default-class'])->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.use',
-                    new Cookbook(new Call('class', 'default-class'), new Call('title', 'default-title')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <use class="default-class" title="default-title"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()
-                    ->config($config, new ComponentContext('use'))
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDir(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <use dir="rtl"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->dir('rtl')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'dir' attribute.",
         );
     }
 
@@ -207,23 +112,10 @@ final class UsesTest extends TestCase
             <<<HTML
             <use height="100"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->height(100)->render(),
-            ),
+            Uses::tag()
+                ->height(100)
+                ->render(),
             "Failed asserting that element renders correctly with 'height' attribute.",
-        );
-    }
-
-    public function testRenderWithHidden(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <use hidden="hidden"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->hidden(true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'hidden' attribute.",
         );
     }
 
@@ -233,9 +125,9 @@ final class UsesTest extends TestCase
             <<<HTML
             <use href="#mySymbol"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->href('#mySymbol')->render(),
-            ),
+            Uses::tag()
+                ->href('#mySymbol')
+                ->render(),
             "Failed asserting that element renders correctly with 'href' attribute.",
         );
     }
@@ -246,22 +138,22 @@ final class UsesTest extends TestCase
             <<<HTML
             <use id="test-id"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->id('test-id')->render(),
-            ),
+            Uses::tag()
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
             <use lang="es"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->lang(Language::SPANISH)->render(),
-            ),
+            Uses::tag()
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -272,9 +164,9 @@ final class UsesTest extends TestCase
             <<<HTML
             <use opacity="0.5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->opacity('0.5')->render(),
-            ),
+            Uses::tag()
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -285,9 +177,9 @@ final class UsesTest extends TestCase
             <<<HTML
             <use role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->role('banner')->render(),
-            ),
+            Uses::tag()
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -298,9 +190,9 @@ final class UsesTest extends TestCase
             <<<HTML
             <use role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->role(Role::BANNER)->render(),
-            ),
+            Uses::tag()
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -311,23 +203,31 @@ final class UsesTest extends TestCase
             <<<HTML
             <use style='test-value'/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->style('test-value')->render(),
-            ),
+            Uses::tag()
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
 
-    public function testRenderWithTitle(): void
+    public function testRenderWithTheme(): void
     {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'default-class',
+                'title' => 'default-title',
+            ],
+        );
+
         self::assertEquals(
             <<<HTML
-            <use title="test-value"/>
+            <use class="default-class" title="default-title"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->title('test-value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'title' attribute.",
+            Uses::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -337,9 +237,7 @@ final class UsesTest extends TestCase
             <<<HTML
             <use/>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Uses::tag(),
-            ),
+            (string) Uses::tag(),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -350,49 +248,32 @@ final class UsesTest extends TestCase
             <<<HTML
             <use transform="rotate(45)"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->transform('rotate(45)')->render(),
-            ),
+            Uses::tag()
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithTranslate(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        self::assertEquals(
-            <<<HTML
-            <use translate="no"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->translate(false)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'translate' attribute.",
-        );
-    }
-
-    public function testRenderWithUserOverridesConfigDefaults(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.use',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <use class="from-global" id="id-user"/>
+            <use class="from-theme" id="id-user"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()
-                    ->config($config, new ComponentContext('use'))
-                    ->id('id-user')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Uses::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -402,9 +283,9 @@ final class UsesTest extends TestCase
             <<<HTML
             <use width="200"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->width(200)->render(),
-            ),
+            Uses::tag()
+                ->width(200)
+                ->render(),
             "Failed asserting that element renders correctly with 'width' attribute.",
         );
     }
@@ -415,9 +296,9 @@ final class UsesTest extends TestCase
             <<<HTML
             <use x="50"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->x(50)->render(),
-            ),
+            Uses::tag()
+                ->x(50)
+                ->render(),
             "Failed asserting that element renders correctly with 'x' attribute.",
         );
     }
@@ -428,9 +309,9 @@ final class UsesTest extends TestCase
             <<<HTML
             <use y="75"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Uses::tag()->y(75)->render(),
-            ),
+            Uses::tag()
+                ->y(75)
+                ->render(),
             "Failed asserting that element renders correctly with 'y' attribute.",
         );
     }
@@ -441,12 +322,12 @@ final class UsesTest extends TestCase
 
         self::assertNotSame(
             $use,
-            $use->height(''),
+            $use->height(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $use,
-            $use->href(''),
+            $use->href(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -456,33 +337,23 @@ final class UsesTest extends TestCase
         );
         self::assertNotSame(
             $use,
-            $use->transform(''),
+            $use->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $use,
-            $use->width(''),
+            $use->width(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $use,
-            $use->x(''),
+            $use->x(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $use,
-            $use->y(''),
+            $use->y(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Uses::tag()->opacity('invalid-value');
     }
 }

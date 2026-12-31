@@ -2,27 +2,26 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Pattern;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{CoordinateUnits, PreserveAspectRatio, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\helper\Enum;
+use uiawesome\html\helper\exception\Message;
+use uiawesome\html\svg\Pattern;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{CoordinateUnits, PreserveAspectRatio, SvgAttribute};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Pattern} element rendering, content, and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Pattern::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Pattern::tag()}.
  *
  * {@see Pattern} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class PatternTest extends TestCase
@@ -35,24 +34,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->addAriaAttribute('pressed', true)->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <pattern aria-pressed="true">
-            value
-            </pattern>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->addAriaAttribute(Aria::PRESSED, true)->content('value')->render(),
-            ),
+            Pattern::tag()
+                ->addAriaAttribute('pressed', true)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -65,24 +50,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->addDataAttribute('value', 'value')->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <pattern data-value="value">
-            value
-            </pattern>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->addDataAttribute(Data::VALUE, 'value')->content('value')->render(),
-            ),
+            Pattern::tag()
+                ->addDataAttribute('value', 'value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -95,18 +66,16 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->content('value')
-                    ->render(),
-            ),
+            Pattern::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +88,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->attributes(['class' => 'value'])->content('value')->render(),
-            ),
+            Pattern::tag()
+                ->attributes(['class' => 'value'])
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -134,9 +104,7 @@ final class PatternTest extends TestCase
             Content
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->begin() . 'Content' . Pattern::end(),
-            ),
+            Pattern::tag()->begin() . 'Content' . Pattern::end(),
             "Failed asserting that element renders correctly with 'begin()' and 'end()' methods.",
         );
     }
@@ -149,9 +117,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->class('value')->content('value')->render(),
-            ),
+            Pattern::tag()
+                ->class('value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -164,9 +133,9 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->render(),
             'Failed asserting that element renders correctly with default values.',
         );
     }
@@ -179,53 +148,11 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <pattern class="default-class">
-            value
-            </pattern>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag(['class' => 'default-class'])->content('value')->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.pattern',
-                    new Cookbook(new Call('class', 'default-class')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <pattern class="default-class">
-            value
-            </pattern>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()
-                    ->config($config, new ComponentContext('pattern'))
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
         );
     }
 
@@ -237,9 +164,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->height('120%')->content('value')->render(),
-            ),
+            Pattern::tag()
+                ->height('120%')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'height' attribute.",
         );
     }
@@ -252,9 +180,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->href('#myPattern')->content('value')->render(),
-            ),
+            Pattern::tag()
+                ->href('#myPattern')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'href' attribute.",
         );
     }
@@ -267,14 +196,15 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->id('test-id')->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
@@ -282,9 +212,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->lang(Language::SPANISH)->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -297,9 +228,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->patternContentUnits('userSpaceOnUse')->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->patternContentUnits('userSpaceOnUse')
+                ->render(),
             "Failed asserting that element renders correctly with 'patternContentUnits' attribute.",
         );
     }
@@ -312,12 +244,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()
-                                ->content('value')
-                                ->patternContentUnits(CoordinateUnits::OBJECT_BOUNDING_BOX)
-                                ->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->patternContentUnits(CoordinateUnits::OBJECT_BOUNDING_BOX)
+                ->render(),
             "Failed asserting that element renders correctly with 'patternContentUnits' attribute using enum.",
         );
     }
@@ -330,9 +260,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->patternTransform('rotate(90)')->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->patternTransform('rotate(90)')
+                ->render(),
             "Failed asserting that element renders correctly with 'patternTransform' attribute.",
         );
     }
@@ -345,9 +276,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->patternUnits('objectBoundingBox')->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->patternUnits('objectBoundingBox')
+                ->render(),
             "Failed asserting that element renders correctly with 'patternUnits' attribute.",
         );
     }
@@ -360,9 +292,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->patternUnits(CoordinateUnits::USER_SPACE_ON_USE)->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->patternUnits(CoordinateUnits::USER_SPACE_ON_USE)
+                ->render(),
             "Failed asserting that element renders correctly with 'patternUnits' attribute using enum.",
         );
     }
@@ -375,9 +308,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->preserveAspectRatio('xMidYMid meet')->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->preserveAspectRatio('xMidYMid meet')
+                ->render(),
             "Failed asserting that element renders correctly with 'preserveAspectRatio' attribute.",
         );
     }
@@ -390,12 +324,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()
-                                ->content('value')
-                                ->preserveAspectRatio(PreserveAspectRatio::X_MIN_Y_MIN_SLICE)
-                                ->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->preserveAspectRatio(PreserveAspectRatio::X_MIN_Y_MIN_SLICE)
+                ->render(),
             "Failed asserting that element renders correctly with 'preserveAspectRatio' attribute using enum.",
         );
     }
@@ -408,9 +340,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->role('banner')->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -423,9 +356,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->role(Role::BANNER)->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -438,9 +372,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->style('test-value')->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
@@ -453,10 +388,29 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->tabIndex(3)->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->tabIndex(3)
+                ->render(),
             "Failed asserting that element renders correctly with 'tabindex' attribute.",
+        );
+    }
+
+    public function testRenderWithTheme(): void
+    {
+        $theme = Theme::compose()->with(Part::ELEMENT, ['class' => 'default-class']);
+
+        self::assertEquals(
+            <<<HTML
+            <pattern class="default-class">
+            value
+            </pattern>
+            HTML,
+            Pattern::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->content('value')
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -468,39 +422,33 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Pattern::tag()->content('value'),
-            ),
+            (string) Pattern::tag()->content('value'),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
 
-    public function testRenderWithUserOverridesConfigDefaults(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.pattern',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <pattern class="from-global" id="id-user">
+            <pattern class="from-theme" id="id-user">
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()
-                    ->config($config, new ComponentContext('pattern'))
-                    ->id('id-user')
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Pattern::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->content('value')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -512,9 +460,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->content('value')->viewBox('0 0 100 100')->render(),
-            ),
+            Pattern::tag()
+                ->content('value')
+                ->viewBox('0 0 100 100')
+                ->render(),
             "Failed asserting that element renders correctly with 'viewBox' attribute.",
         );
     }
@@ -527,9 +476,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->width('120%')->content('value')->render(),
-            ),
+            Pattern::tag()
+                ->width('120%')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'width' attribute.",
         );
     }
@@ -542,9 +492,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->x('-10%')->content('value')->render(),
-            ),
+            Pattern::tag()
+                ->x('-10%')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'x' attribute.",
         );
     }
@@ -557,9 +508,10 @@ final class PatternTest extends TestCase
             value
             </pattern>
             HTML,
-            LineEndingNormalizer::normalize(
-                Pattern::tag()->y('-10%')->content('value')->render(),
-            ),
+            Pattern::tag()
+                ->y('-10%')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'y' attribute.",
         );
     }
@@ -570,52 +522,52 @@ final class PatternTest extends TestCase
 
         self::assertNotSame(
             $pattern,
-            $pattern->height(''),
+            $pattern->height(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $pattern,
-            $pattern->href(''),
+            $pattern->href(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $pattern,
-            $pattern->patternContentUnits(''),
+            $pattern->patternContentUnits(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $pattern,
-            $pattern->patternTransform(''),
+            $pattern->patternTransform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $pattern,
-            $pattern->patternUnits(''),
+            $pattern->patternUnits(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $pattern,
-            $pattern->preserveAspectRatio(''),
+            $pattern->preserveAspectRatio(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $pattern,
-            $pattern->viewBox(''),
+            $pattern->viewBox(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $pattern,
-            $pattern->width(''),
+            $pattern->width(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $pattern,
-            $pattern->x(''),
+            $pattern->x(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $pattern,
-            $pattern->y(''),
+            $pattern->y(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
     }
@@ -646,19 +598,5 @@ final class PatternTest extends TestCase
         );
 
         Pattern::tag()->patternUnits('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingPreserveAspectRatioValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::PRESERVE_ASPECT_RATIO->value,
-                implode("', '", Enum::normalizeStringArray(PreserveAspectRatio::cases())),
-            ),
-        );
-
-        Pattern::tag()->preserveAspectRatio('invalid-value');
     }
 }

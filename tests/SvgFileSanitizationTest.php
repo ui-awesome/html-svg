@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use PHPUnit\Framework\Attributes\{DataProviderExternal, Group};
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use UIAwesome\Html\Svg\Exception\Message;
-use UIAwesome\Html\Svg\Svg;
-use UIAwesome\Html\Svg\Tests\Provider\SvgFileSanitizationProvider;
+use uiawesome\html\svg\exception\Message;
+use uiawesome\html\svg\Svg;
+use uiawesome\html\svg\tests\provider\SvgFileSanitizationProvider;
 
 /**
  * Unit tests for {@see Svg} file content sanitization by `ui-awesome/svg-sanitizer`.
@@ -36,7 +36,11 @@ final class SvgFileSanitizationTest extends TestCase
             <<<HTML
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="w-4 h-4" id="logo"><path d="M1 2L3 4"/></svg>
             HTML,
-            Svg::tag()->filePath($file)->class('w-4 h-4')->id('logo')->render(),
+            Svg::tag()
+                ->filePath($file)
+                ->class('w-4 h-4')
+                ->id('logo')
+                ->render(),
             'Builder attributes must be appended to the sanitized root.',
         );
     }
@@ -46,7 +50,9 @@ final class SvgFileSanitizationTest extends TestCase
     {
         self::assertSame(
             $expected,
-            Svg::tag()->filePath($this->write($svg))->render(),
+            Svg::tag()
+                ->filePath($this->write($svg))
+                ->render(),
             'Only the static icon subset must remain.',
         );
     }

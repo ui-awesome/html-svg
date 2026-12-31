@@ -2,19 +2,14 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
 use InvalidArgumentException;
-use UIAwesome\Html\Core\Element\BaseVoid;
-use UIAwesome\Html\Helper\Validator;
-use UIAwesome\Html\Svg\Exception\Message;
-use UIAwesome\Html\Svg\Internal\RendersEmptySvg;
-use UIAwesome\Html\Svg\Tag\SvgVoid;
-use UIAwesome\Html\Svg\Values\SvgAttribute;
-
-use function is_string;
-use function str_ends_with;
+use Override;
+use uiawesome\html\svg\internal\{BaseSvgVoid, SvgSyntax};
+use uiawesome\html\svg\tag\SvgVoid;
+use uiawesome\html\svg\values\SvgAttribute;
 
 /**
  * Represents the SVG `<stop>` element for defining gradient stop positions and colors.
@@ -25,21 +20,16 @@ use function str_ends_with;
  * The `<stop>` element defines a color stop for gradients such as `<linearGradient>` and `<radialGradient>`.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/stop
- * {@see BaseVoid} for the base implementation.
+ * {@see BaseSvgVoid} for the base implementation.
  */
-final class Stop extends BaseVoid
+final class Stop extends BaseSvgVoid
 {
-    use RendersEmptySvg;
-
     /**
      * Sets the SVG `offset` attribute for the element.
      *
-     * Creates a new instance with the specified gradient stop offset value for the rendered element.
-     *
      * @param float|int|string|null $value Offset value (for example, '0.25', '50%', or `null` to unset).
      *
-     * @throws InvalidArgumentException If the value is outside the allowed range ('0'-'1', or '0'-'100%') and not
-     * `null`.
+     * @throws InvalidArgumentException If the value is not a number or a percentage.
      *
      * @return static New instance with the updated `offset` attribute.
      *
@@ -47,21 +37,13 @@ final class Stop extends BaseVoid
      */
     public function offset(float|int|string|null $value): static
     {
-        if ($value !== null && Validator::offsetLike($value) === false) {
-            $max = (is_string($value) && str_ends_with($value, '%')) ? 100 : 1;
-
-            throw new InvalidArgumentException(
-                Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, $max),
-            );
-        }
+        SvgSyntax::OFFSET->validate($value, SvgAttribute::OFFSET);
 
         return $this->addAttribute(SvgAttribute::OFFSET, $value);
     }
 
     /**
      * Sets the SVG `stop-color` attribute for the element.
-     *
-     * Creates a new instance with the specified gradient stop color value for the rendered element.
      *
      * @param string|null $value Stop color value (for example, '#ff0000', 'currentColor', or `null` to unset).
      *
@@ -77,11 +59,9 @@ final class Stop extends BaseVoid
     /**
      * Sets the SVG `stop-opacity` attribute for the element.
      *
-     * Creates a new instance with the specified gradient stop opacity value for the rendered element.
+     * @param float|int|string|null $value Stop opacity value (for example, '0.5', '50%', or `null` to unset).
      *
-     * @param float|int|string|null $value Stop opacity value (for example, '0.5' or `null` to unset).
-     *
-     * @throws InvalidArgumentException If the value is outside the allowed range ('0'-'1') and not `null`.
+     * @throws InvalidArgumentException If the value is not a number or a percentage.
      *
      * @return static New instance with the updated `stop-opacity` attribute.
      *
@@ -89,11 +69,7 @@ final class Stop extends BaseVoid
      */
     public function stopOpacity(float|int|string|null $value): static
     {
-        if ($value !== null && Validator::positiveLike($value, max: 1) === false) {
-            throw new InvalidArgumentException(
-                Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-            );
-        }
+        SvgSyntax::OPACITY->validate($value, SvgAttribute::STOP_OPACITY);
 
         return $this->addAttribute(SvgAttribute::STOP_OPACITY, $value);
     }
@@ -105,6 +81,7 @@ final class Stop extends BaseVoid
      *
      * {@see SvgVoid} for valid SVG void-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgVoid::STOP;

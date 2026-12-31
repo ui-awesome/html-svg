@@ -2,66 +2,36 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Circle;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{FillRule, StrokeLineCap, StrokeLineJoin, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\Circle;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{FillRule, StrokeLineCap, StrokeLineJoin};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Circle} element rendering and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Circle::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Circle::tag()}.
  *
  * {@see Circle} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class CircleTest extends TestCase
 {
-    public function testRenderWithAccesskey(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <circle accesskey="k"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->accesskey('k')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'accesskey' attribute.",
-        );
-    }
-
     public function testRenderWithAddAriaAttribute(): void
     {
         self::assertEquals(
             <<<HTML
             <circle aria-pressed="true"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->addAriaAttribute('pressed', true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <circle aria-pressed="true"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->addAriaAttribute(Aria::PRESSED, true)->render(),
-            ),
+            Circle::tag()
+                ->addAriaAttribute('pressed', true)
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -72,22 +42,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle data-value="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->addDataAttribute('value', 'value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <circle data-value="value"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->addDataAttribute(Data::VALUE, 'value')->render(),
-            ),
+            Circle::tag()
+                ->addDataAttribute('value', 'value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -98,17 +55,15 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle aria-controls="modal-1" aria-hidden="false" aria-label="Close"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->render(),
-            ),
+            Circle::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +74,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->attributes(['class' => 'value'])->render(),
-            ),
+            Circle::tag()
+                ->attributes(['class' => 'value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -132,9 +87,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->class('value')->render(),
-            ),
+            Circle::tag()
+                ->class('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -145,9 +100,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle cx="100"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->cx(100)->render(),
-            ),
+            Circle::tag()
+                ->cx(100)
+                ->render(),
             "Failed asserting that element renders correctly with 'cx' attribute.",
         );
     }
@@ -158,9 +113,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle cy="150"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->cy(150)->render(),
-            ),
+            Circle::tag()
+                ->cy(150)
+                ->render(),
             "Failed asserting that element renders correctly with 'cy' attribute.",
         );
     }
@@ -171,61 +126,10 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle data-value="test-value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Circle::tag()
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <circle class="default-class"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag(['class' => 'default-class'])->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.circle',
-                    new Cookbook(new Call('class', 'default-class'), new Call('title', 'default-title')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <circle class="default-class" title="default-title"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()
-                    ->config($config, new ComponentContext('circle'))
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDir(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <circle dir="rtl"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->dir('rtl')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'dir' attribute.",
         );
     }
 
@@ -235,9 +139,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle fill="#ff0000"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->fill('#ff0000')->render(),
-            ),
+            Circle::tag()
+                ->fill('#ff0000')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill' attribute.",
         );
     }
@@ -248,9 +152,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle fill-opacity="0.7"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->fillOpacity('0.7')->render(),
-            ),
+            Circle::tag()
+                ->fillOpacity('0.7')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-opacity' attribute.",
         );
     }
@@ -261,9 +165,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle fill-rule="evenodd"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->fillRule('evenodd')->render(),
-            ),
+            Circle::tag()
+                ->fillRule('evenodd')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
         );
     }
@@ -274,23 +178,10 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle fill-rule="nonzero"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->fillRule(FillRule::NONZERO)->render(),
-            ),
+            Circle::tag()
+                ->fillRule(FillRule::NONZERO)
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
-        );
-    }
-
-    public function testRenderWithHidden(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <circle hidden="hidden"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->hidden(true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'hidden' attribute.",
         );
     }
 
@@ -300,22 +191,22 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle id="test-id"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->id('test-id')->render(),
-            ),
+            Circle::tag()
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
             <circle lang="es"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->lang(Language::SPANISH)->render(),
-            ),
+            Circle::tag()
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -326,9 +217,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle opacity="0.5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->opacity('0.5')->render(),
-            ),
+            Circle::tag()
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -339,9 +230,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle r="50"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->r(50)->render(),
-            ),
+            Circle::tag()
+                ->r(50)
+                ->render(),
             "Failed asserting that element renders correctly with 'r' attribute.",
         );
     }
@@ -352,9 +243,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->role('banner')->render(),
-            ),
+            Circle::tag()
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -365,9 +256,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->role(Role::BANNER)->render(),
-            ),
+            Circle::tag()
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -378,9 +269,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle stroke="#00ff00"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->stroke('#00ff00')->render(),
-            ),
+            Circle::tag()
+                ->stroke('#00ff00')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke' attribute.",
         );
     }
@@ -391,9 +282,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle stroke-dasharray="5,5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->strokeDashArray('5,5')->render(),
-            ),
+            Circle::tag()
+                ->strokeDashArray('5,5')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-dasharray' attribute.",
         );
     }
@@ -404,9 +295,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle stroke-linecap="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->strokeLineCap('round')->render(),
-            ),
+            Circle::tag()
+                ->strokeLineCap('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -417,9 +308,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle stroke-linecap="square"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->strokeLineCap(StrokeLineCap::SQUARE)->render(),
-            ),
+            Circle::tag()
+                ->strokeLineCap(StrokeLineCap::SQUARE)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -430,9 +321,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->strokeLineJoin('round')->render(),
-            ),
+            Circle::tag()
+                ->strokeLineJoin('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -443,9 +334,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->strokeLineJoin(StrokeLineJoin::ROUND)->render(),
-            ),
+            Circle::tag()
+                ->strokeLineJoin(StrokeLineJoin::ROUND)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -456,9 +347,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle stroke-miterlimit="10"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->strokeMiterlimit(10)->render(),
-            ),
+            Circle::tag()
+                ->strokeMiterlimit(10)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-miterlimit' attribute.",
         );
     }
@@ -469,9 +360,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle stroke-opacity="0.8"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->strokeOpacity(0.8)->render(),
-            ),
+            Circle::tag()
+                ->strokeOpacity(0.8)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-opacity' attribute.",
         );
     }
@@ -482,9 +373,9 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle stroke-width="2"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->strokeWidth('2')->render(),
-            ),
+            Circle::tag()
+                ->strokeWidth('2')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-width' attribute.",
         );
     }
@@ -495,23 +386,25 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle style='test-value'/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->style('test-value')->render(),
-            ),
+            Circle::tag()
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
 
-    public function testRenderWithTitle(): void
+    public function testRenderWithTheme(): void
     {
+        $theme = Theme::compose()->with(Part::ELEMENT, ['class' => 'default-class', 'title' => 'default-title']);
+
         self::assertEquals(
             <<<HTML
-            <circle title="test-value"/>
+            <circle class="default-class" title="default-title"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->title('test-value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'title' attribute.",
+            Circle::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -521,9 +414,7 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle/>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Circle::tag(),
-            ),
+            (string) Circle::tag(),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -534,49 +425,32 @@ final class CircleTest extends TestCase
             <<<HTML
             <circle transform="rotate(45)"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->transform('rotate(45)')->render(),
-            ),
+            Circle::tag()
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithTranslate(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        self::assertEquals(
-            <<<HTML
-            <circle translate="no"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()->translate(false)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'translate' attribute.",
-        );
-    }
-
-    public function testRenderWithUserOverridesConfigDefaults(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.circle',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <circle class="from-global" id="id-user"/>
+            <circle class="from-theme" id="id-user"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Circle::tag()
-                    ->config($config, new ComponentContext('circle'))
-                    ->id('id-user')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Circle::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -586,17 +460,17 @@ final class CircleTest extends TestCase
 
         self::assertNotSame(
             $circle,
-            $circle->cx(''),
+            $circle->cx(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $circle,
-            $circle->cy(''),
+            $circle->cy(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $circle,
-            $circle->fill(''),
+            $circle->fill(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -606,7 +480,7 @@ final class CircleTest extends TestCase
         );
         self::assertNotSame(
             $circle,
-            $circle->fillRule(''),
+            $circle->fillRule(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -616,27 +490,27 @@ final class CircleTest extends TestCase
         );
         self::assertNotSame(
             $circle,
-            $circle->r(''),
+            $circle->r(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $circle,
-            $circle->stroke(''),
+            $circle->stroke(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $circle,
-            $circle->strokeDashArray(''),
+            $circle->strokeDashArray(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $circle,
-            $circle->strokeLineCap(''),
+            $circle->strokeLineCap(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $circle,
-            $circle->strokeLineJoin(''),
+            $circle->strokeLineJoin(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -651,95 +525,13 @@ final class CircleTest extends TestCase
         );
         self::assertNotSame(
             $circle,
-            $circle->strokeWidth(''),
+            $circle->strokeWidth(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $circle,
-            $circle->transform(''),
+            $circle->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Circle::tag()->fillOpacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillRuleValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::FILL_RULE->value,
-                implode("', '", Enum::normalizeStringArray(FillRule::cases())),
-            ),
-        );
-
-        Circle::tag()->fillRule('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Circle::tag()->opacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineCapValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINECAP->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineCap::cases())),
-            ),
-        );
-
-        Circle::tag()->strokeLineCap('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineJoinValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINEJOIN->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineJoin::cases())),
-            ),
-        );
-
-        Circle::tag()->strokeLineJoin('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeMiterlimitValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_GTE_ONE_OR_NULL->getMessage(),
-        );
-
-        Circle::tag()->strokeMiterlimit('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Circle::tag()->strokeOpacity('invalid-value');
     }
 }

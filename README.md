@@ -42,10 +42,10 @@
 Install the package with Composer:
 
 ```bash
-composer require ui-awesome/html-svg:^0.8
+composer require ui-awesome/html-svg:^0.9
 ```
 
-The package requires PHP 8.3 or later with the `dom` and `libxml` extensions.
+The package requires PHP `8.4` or later with the `dom` and `libxml` extensions.
 
 ### Usage
 
@@ -53,14 +53,14 @@ A storage dashboard: a usage ring drawn in code, a logo that a designer exported
 theme switcher.
 
 ```php
-use UIAwesome\Html\Svg\{Circle, Defs, LinearGradient, Stop, Svg};
+use uiawesome\html\svg\{Circle, Defs, LinearGradient, Stop, Svg};
 
 // Builder content is trusted markup: it is rendered as written and never sanitized.
 $gradient = LinearGradient::tag()
     ->id('usage')
     ->x1('0%')
     ->x2('100%')
-    ->html(
+    ->content(
         Stop::tag()
             ->offset('0%')
             ->stopColor('#16a34a'),
@@ -78,8 +78,8 @@ echo Svg::tag()
     ->height(120)
     // title() renders an encoded <title> child for assistive technology, never a title attribute.
     ->title('Storage: 72% used <of 50 GB>')
-    ->html(
-        Defs::tag()->html($gradient),
+    ->content(
+        Defs::tag()->content($gradient),
         $ring->stroke('#e5e7eb'),
         $ring
             ->stroke('url(#usage)')
@@ -105,7 +105,7 @@ Storage: 72% used &lt;of 50 GB&gt;
 Files and bundled icons go through the sanitizer; what it drops is set again on the builder:
 
 ```php
-use UIAwesome\Html\Svg\Svg;
+use uiawesome\html\svg\Svg;
 
 // logo.svg carries class="export", an onload handler and a <script>. filePath() keeps the path
 // and drops the rest; the class and title set here are applied after sanitization.
@@ -141,6 +141,8 @@ Svg::icon('Flowbite:moon');
   validated geometry, `viewBox`, `width`, `height`, fill, stroke, opacity and transform attributes. Paint accepts
   `none`, `currentColor`, hex colors and a short list of color keywords. The root also keeps `role`, `aria-hidden`,
   `aria-label` and `focusable`.
+- Simple class rules in a `<style>` element of the root, such as `.st0{fill:#40b3d8}`, are written as paint, stroke and
+  opacity attributes on the elements that carry the class. The stylesheet and the class names are then discarded.
 - Everything else is discarded, including `class`, `id`, `style`, event attributes, `defs`, gradients, `use`, `text` and
   images.
 
@@ -148,13 +150,51 @@ Attributes and the title set on the `Svg` instance are added after sanitization,
 cannot keep through the builder, for example `->class('w-5 h-5')`.
 
 For artwork outside this subset, compose it with the typed element classes (`Defs`, `LinearGradient`, `Uses`, `Text` and
-the others) passed to `html()`, or pass trusted markup to `html()`. Builder content is not sanitized, and `content()`
-encodes strings as text.
+the others) passed to `content()`, or pass trusted markup in a `uiawesome\html\core\Markup`. `content()` encodes strings
+as text, and neither elements nor `Markup` are sanitized.
+
+`Markup` takes trusted markup only. Load an SVG that a user uploaded with `filePath()`, and purify HTML that a user
+wrote before placing it in a `ForeignObject`, for example with
+[`ui-awesome/html-purifier`](https://github.com/ui-awesome/html-purifier), which is installed separately:
+
+```php
+use uiawesome\html\core\Markup;
+use uiawesome\html\purifier\Purifier;
+use uiawesome\html\svg\ForeignObject;
+
+$note = new Purifier()->purify($comment);
+echo ForeignObject::tag()->width(240)->height(80)->content(new Markup($note))->render();
+```
 
 Icon references must match `Collection:name` where each segment is `[A-Za-z0-9_-]+`; other formats, path separators and
 `..` also throw `InvalidArgumentException`. The package bundles the `Bootstrap5` collection (`globe`, `moon` and `sun`);
 load any other icon with `filePath()`. Rendering an `Svg` with neither content nor `filePath()` throws
-`InvalidArgumentException`.
+`InvalidArgumentException`. A file is a complete element, so `begin()` after `filePath()` throws `LogicException`.
+
+Elements have the attributes that SVG 2 defines for all of them: `id`, `class`, `style`, `lang`, `tabindex`,
+`autofocus`, `data-*`, ARIA and event handlers. HTML-only setters, such as `hidden()` or `dir()`, do not exist here.
+
+Setters check values against [SVG 2](https://www.w3.org/TR/SVG2/) and the CSS modules it uses, and throw
+`InvalidArgumentException` for an invalid one:
+
+```php
+use uiawesome\html\svg\Circle;
+
+echo Circle::tag()->r('calc(50% - 1px)')->opacity('50%')->fillRule('inherit')->render();
+// <circle r="calc(50% - 1px)" opacity="50%" fill-rule="inherit"/>
+
+Circle::tag()->r(-5); // Invalid value '-5' for attribute 'r'. Expected: 'non-negative length, percentage or number'.
+```
+
+- Widths, heights, radii, `stroke-width`, `stroke-dasharray`, `textLength`, `font-size` and the size of a marker cannot
+  be negative.
+- `null` removes an attribute, and so does an empty string in a setter that takes any value, such as `fill('')` or
+  `d('')`. `href('')` renders `href=""`, a reference to the document itself. A setter that checks a size, a number or a
+  keyword rejects an empty string.
+- Presentation attributes accept their keywords in any letter case and the CSS-wide keywords, such as `inherit`. The
+  other attributes need the exact keyword, such as `userSpaceOnUse`.
+- A value with a CSS function, escape or comment is not checked. Neither are paint, path data, points, transforms,
+  coordinates and font names, nor any attribute set with `attributes()` or `addAttribute()`.
 
 ## Documentation
 
@@ -182,7 +222,7 @@ for that revision.
 
 ## Package information
 
-[![PHP](https://img.shields.io/badge/%3E%3D8.3-777BB4.svg?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/releases/8.3/en.php)
+[![PHP](https://img.shields.io/badge/%3E%3D8.4-777BB4.svg?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/releases/8.4/en.php)
 [![Latest Stable Version](https://img.shields.io/packagist/v/ui-awesome/html-svg.svg?style=for-the-badge&logo=packagist&logoColor=white&label=Stable)](https://packagist.org/packages/ui-awesome/html-svg)
 [![Total Downloads](https://img.shields.io/packagist/dt/ui-awesome/html-svg.svg?style=for-the-badge&logo=composer&logoColor=white&label=Downloads)](https://packagist.org/packages/ui-awesome/html-svg)
 

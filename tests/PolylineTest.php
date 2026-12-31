@@ -2,66 +2,36 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Polyline;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{FillRule, StrokeLineCap, StrokeLineJoin, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\Polyline;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{FillRule, StrokeLineCap, StrokeLineJoin};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Polyline} element rendering and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Polyline::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Polyline::tag()}.
  *
  * {@see Polyline} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class PolylineTest extends TestCase
 {
-    public function testRenderWithAccesskey(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <polyline accesskey="k"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->accesskey('k')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'accesskey' attribute.",
-        );
-    }
-
     public function testRenderWithAddAriaAttribute(): void
     {
         self::assertEquals(
             <<<HTML
             <polyline aria-pressed="true"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->addAriaAttribute('pressed', true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <polyline aria-pressed="true"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->addAriaAttribute(Aria::PRESSED, true)->render(),
-            ),
+            Polyline::tag()
+                ->addAriaAttribute('pressed', true)
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -72,22 +42,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline data-value="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->addDataAttribute('value', 'value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <polyline data-value="value"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->addDataAttribute(Data::VALUE, 'value')->render(),
-            ),
+            Polyline::tag()
+                ->addDataAttribute('value', 'value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -98,17 +55,15 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline aria-controls="modal-1" aria-hidden="false" aria-label="Close"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->render(),
-            ),
+            Polyline::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +74,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->attributes(['class' => 'value'])->render(),
-            ),
+            Polyline::tag()
+                ->attributes(['class' => 'value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -132,9 +87,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->class('value')->render(),
-            ),
+            Polyline::tag()
+                ->class('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -145,61 +100,10 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline data-value="test-value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Polyline::tag()
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <polyline class="default-class"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag(['class' => 'default-class'])->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.polyline',
-                    new Cookbook(new Call('class', 'default-class'), new Call('title', 'default-title')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <polyline class="default-class" title="default-title"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()
-                    ->config($config, new ComponentContext('polyline'))
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDir(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <polyline dir="rtl"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->dir('rtl')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'dir' attribute.",
         );
     }
 
@@ -209,9 +113,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline fill="#ff0000"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->fill('#ff0000')->render(),
-            ),
+            Polyline::tag()
+                ->fill('#ff0000')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill' attribute.",
         );
     }
@@ -222,9 +126,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline fill-opacity="0.7"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->fillOpacity('0.7')->render(),
-            ),
+            Polyline::tag()
+                ->fillOpacity('0.7')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-opacity' attribute.",
         );
     }
@@ -235,9 +139,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline fill-rule="evenodd"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->fillRule('evenodd')->render(),
-            ),
+            Polyline::tag()
+                ->fillRule('evenodd')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
         );
     }
@@ -248,23 +152,10 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline fill-rule="nonzero"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->fillRule(FillRule::NONZERO)->render(),
-            ),
+            Polyline::tag()
+                ->fillRule(FillRule::NONZERO)
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
-        );
-    }
-
-    public function testRenderWithHidden(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <polyline hidden="hidden"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->hidden(true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'hidden' attribute.",
         );
     }
 
@@ -274,22 +165,22 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline id="test-id"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->id('test-id')->render(),
-            ),
+            Polyline::tag()
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
             <polyline lang="es"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->lang(Language::SPANISH)->render(),
-            ),
+            Polyline::tag()
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -300,9 +191,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline opacity="0.5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->opacity('0.5')->render(),
-            ),
+            Polyline::tag()
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -313,9 +204,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline pathLength="200"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->pathLength(200)->render(),
-            ),
+            Polyline::tag()
+                ->pathLength(200)
+                ->render(),
             "Failed asserting that element renders correctly with 'pathLength' attribute.",
         );
     }
@@ -326,9 +217,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline points="0,100 50,25 50,75 100,0"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->points('0,100 50,25 50,75 100,0')->render(),
-            ),
+            Polyline::tag()
+                ->points('0,100 50,25 50,75 100,0')
+                ->render(),
             "Failed asserting that element renders correctly with 'points' attribute.",
         );
     }
@@ -339,9 +230,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->role('banner')->render(),
-            ),
+            Polyline::tag()
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -352,9 +243,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->role(Role::BANNER)->render(),
-            ),
+            Polyline::tag()
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -365,9 +256,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline stroke="#00ff00"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->stroke('#00ff00')->render(),
-            ),
+            Polyline::tag()
+                ->stroke('#00ff00')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke' attribute.",
         );
     }
@@ -378,9 +269,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline stroke-dasharray="5,5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->strokeDashArray('5,5')->render(),
-            ),
+            Polyline::tag()
+                ->strokeDashArray('5,5')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-dasharray' attribute.",
         );
     }
@@ -391,9 +282,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline stroke-linecap="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->strokeLineCap('round')->render(),
-            ),
+            Polyline::tag()
+                ->strokeLineCap('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -404,9 +295,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline stroke-linecap="square"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->strokeLineCap(StrokeLineCap::SQUARE)->render(),
-            ),
+            Polyline::tag()
+                ->strokeLineCap(StrokeLineCap::SQUARE)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -417,9 +308,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->strokeLineJoin('round')->render(),
-            ),
+            Polyline::tag()
+                ->strokeLineJoin('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -430,9 +321,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->strokeLineJoin(StrokeLineJoin::ROUND)->render(),
-            ),
+            Polyline::tag()
+                ->strokeLineJoin(StrokeLineJoin::ROUND)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -443,9 +334,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline stroke-miterlimit="10"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->strokeMiterlimit(10)->render(),
-            ),
+            Polyline::tag()
+                ->strokeMiterlimit(10)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-miterlimit' attribute.",
         );
     }
@@ -456,9 +347,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline stroke-opacity="0.8"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->strokeOpacity(0.8)->render(),
-            ),
+            Polyline::tag()
+                ->strokeOpacity(0.8)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-opacity' attribute.",
         );
     }
@@ -469,9 +360,9 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline stroke-width="2"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->strokeWidth('2')->render(),
-            ),
+            Polyline::tag()
+                ->strokeWidth('2')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-width' attribute.",
         );
     }
@@ -482,23 +373,31 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline style='test-value'/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->style('test-value')->render(),
-            ),
+            Polyline::tag()
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
 
-    public function testRenderWithTitle(): void
+    public function testRenderWithTheme(): void
     {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'default-class',
+                'title' => 'default-title',
+            ],
+        );
+
         self::assertEquals(
             <<<HTML
-            <polyline title="test-value"/>
+            <polyline class="default-class" title="default-title"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->title('test-value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'title' attribute.",
+            Polyline::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -508,9 +407,7 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline/>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Polyline::tag(),
-            ),
+            (string) Polyline::tag(),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -521,49 +418,32 @@ final class PolylineTest extends TestCase
             <<<HTML
             <polyline transform="rotate(45)"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->transform('rotate(45)')->render(),
-            ),
+            Polyline::tag()
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithTranslate(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        self::assertEquals(
-            <<<HTML
-            <polyline translate="no"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()->translate(false)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'translate' attribute.",
-        );
-    }
-
-    public function testRenderWithUserOverridesConfigDefaults(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.polyline',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <polyline class="from-global" id="id-user"/>
+            <polyline class="from-theme" id="id-user"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Polyline::tag()
-                    ->config($config, new ComponentContext('polyline'))
-                    ->id('id-user')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Polyline::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -573,7 +453,7 @@ final class PolylineTest extends TestCase
 
         self::assertNotSame(
             $polyline,
-            $polyline->fill(''),
+            $polyline->fill(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -583,7 +463,7 @@ final class PolylineTest extends TestCase
         );
         self::assertNotSame(
             $polyline,
-            $polyline->fillRule(''),
+            $polyline->fillRule(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -598,27 +478,27 @@ final class PolylineTest extends TestCase
         );
         self::assertNotSame(
             $polyline,
-            $polyline->points(''),
+            $polyline->points(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $polyline,
-            $polyline->stroke(''),
+            $polyline->stroke(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $polyline,
-            $polyline->strokeDashArray(''),
+            $polyline->strokeDashArray(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $polyline,
-            $polyline->strokeLineCap(''),
+            $polyline->strokeLineCap(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $polyline,
-            $polyline->strokeLineJoin(''),
+            $polyline->strokeLineJoin(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -633,105 +513,13 @@ final class PolylineTest extends TestCase
         );
         self::assertNotSame(
             $polyline,
-            $polyline->strokeWidth(''),
+            $polyline->strokeWidth(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $polyline,
-            $polyline->transform(''),
+            $polyline->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Polyline::tag()->fillOpacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillRuleValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::FILL_RULE->value,
-                implode("', '", Enum::normalizeStringArray(FillRule::cases())),
-            ),
-        );
-
-        Polyline::tag()->fillRule('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Polyline::tag()->opacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingPathLengthValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_POSITIVE_NUMBER_OR_NULL->getMessage(),
-        );
-
-        Polyline::tag()->pathLength('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineCapValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINECAP->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineCap::cases())),
-            ),
-        );
-
-        Polyline::tag()->strokeLineCap('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineJoinValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINEJOIN->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineJoin::cases())),
-            ),
-        );
-
-        Polyline::tag()->strokeLineJoin('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeMiterlimitValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_GTE_ONE_OR_NULL->getMessage(),
-        );
-
-        Polyline::tag()->strokeMiterlimit('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Polyline::tag()->strokeOpacity('invalid-value');
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use DOMDocument;
 use DOMElement;
@@ -10,11 +10,12 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\{DataProviderExternal, Group};
 use PHPUnit\Framework\TestCase;
 use Stringable;
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Svg\Exception\Message;
-use UIAwesome\Html\Svg\Svg;
-use UIAwesome\Html\Svg\Tests\Provider\SvgTitleProvider;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
+use uiawesome\html\core\Markup;
+use uiawesome\html\svg\exception\Message;
+use uiawesome\html\svg\Svg;
+use uiawesome\html\svg\tests\provider\SvgTitleProvider;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\theme\Theme;
 use UnitEnum;
 
 /**
@@ -73,7 +74,11 @@ final class SvgTitleTest extends TestCase
     {
         $svg = self::parse(self::renderTitle($payload, $source, $entry));
 
-        $allowedRootAttributes = ['xmlns', 'viewBox', 'version'];
+        $allowedRootAttributes = [
+            'xmlns',
+            'viewBox',
+            'version',
+        ];
 
         foreach ($svg->attributes as $attribute) {
             self::assertContains(
@@ -203,7 +208,9 @@ final class SvgTitleTest extends TestCase
     private static function parse(string $rendered): DOMElement
     {
         if ($rendered === '') {
-            self::fail('An SVG fragment must be produced.');
+            self::fail(
+                'An SVG fragment must be produced.',
+            );
         }
 
         $document = new DOMDocument();
@@ -228,9 +235,17 @@ final class SvgTitleTest extends TestCase
     private static function renderSource(Svg $svg, string $source): string
     {
         return match ($source) {
-            'inline-empty' => $svg->xmlns('http://www.w3.org/2000/svg')->html(' ')->render(),
-            'inline-path' => $svg->xmlns('http://www.w3.org/2000/svg')->html('<path d="M0 0"/>')->render(),
-            default => $svg->filePath(__DIR__ . '/Support/Stub/' . $source)->render(),
+            'inline-empty' => $svg
+                ->xmlns('http://www.w3.org/2000/svg')
+                ->content(' ')
+                ->render(),
+            'inline-path' => $svg
+                ->xmlns('http://www.w3.org/2000/svg')
+                ->content(new Markup('<path d="M0 0"/>'))
+                ->render(),
+            default => $svg
+                ->filePath(__DIR__ . '/support/stub/' . $source)
+                ->render(),
         };
     }
 
@@ -241,12 +256,16 @@ final class SvgTitleTest extends TestCase
             'addAttribute' => Svg::tag()->addAttribute('title', $payload),
             'attributes' => Svg::tag()->attributes(['title' => $payload]),
             'replaceAttributes' => Svg::tag()->replaceAttributes(['title' => $payload]),
-            'defaults' => Svg::tag(['title' => $payload]),
-            'config' => Svg::tag()->config(
-                new Config(new Theme('svg', new Recipe('svg.svg', new Cookbook(new Call('title', $payload))))),
-                new ComponentContext('svg'),
+            'theme' => Svg::tag()->theme(
+                Theme::compose()->with(
+                    Part::ELEMENT,
+                    ['title' => $payload],
+                ),
+                Part::ELEMENT,
             ),
-            default => throw new InvalidArgumentException("Unknown title entry: $entry."),
+            default => throw new InvalidArgumentException(
+                "Unknown title entry: $entry.",
+            ),
         };
 
         return self::renderSource($svg, $source);

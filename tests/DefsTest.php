@@ -2,23 +2,22 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Svg\Defs;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\Defs;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Defs} element rendering, content, and attribute handling.
  *
- * Verifies rendered output, configuration precedence, and nested rendering behavior for {@see Defs::tag()}.
+ * Verifies rendered output, theme precedence, and nested rendering behavior for {@see Defs::tag()}.
  *
  * {@see Defs} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class DefsTest extends TestCase
@@ -31,24 +30,10 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->addAriaAttribute('pressed', true)->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <defs aria-pressed="true">
-            value
-            </defs>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->addAriaAttribute(Aria::PRESSED, true)->content('value')->render(),
-            ),
+            Defs::tag()
+                ->addAriaAttribute('pressed', true)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -61,24 +46,10 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->addDataAttribute('value', 'value')->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <defs data-value="value">
-            value
-            </defs>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->addDataAttribute(Data::VALUE, 'value')->content('value')->render(),
-            ),
+            Defs::tag()
+                ->addDataAttribute('value', 'value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -91,18 +62,16 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->content('value')
-                    ->render(),
-            ),
+            Defs::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -115,9 +84,10 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->attributes(['class' => 'value'])->content('value')->render(),
-            ),
+            Defs::tag()
+                ->attributes(['class' => 'value'])
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -130,9 +100,7 @@ final class DefsTest extends TestCase
             Content
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->begin() . 'Content' . Defs::end(),
-            ),
+            Defs::tag()->begin() . 'Content' . Defs::end(),
             "Failed asserting that element renders correctly with 'begin()' and 'end()' methods.",
         );
     }
@@ -145,9 +113,10 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->class('value')->content('value')->render(),
-            ),
+            Defs::tag()
+                ->class('value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -160,9 +129,9 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->content('value')->render(),
-            ),
+            Defs::tag()
+                ->content('value')
+                ->render(),
             'Failed asserting that element renders correctly with default values.',
         );
     }
@@ -175,53 +144,11 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->content('value')->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Defs::tag()
+                ->content('value')
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <defs class="default-class">
-            value
-            </defs>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag(['class' => 'default-class'])->content('value')->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.defs',
-                    new Cookbook(new Call('class', 'default-class')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <defs class="default-class">
-            value
-            </defs>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()
-                    ->config($config, new ComponentContext('defs'))
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
         );
     }
 
@@ -233,14 +160,15 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->content('value')->id('test-id')->render(),
-            ),
+            Defs::tag()
+                ->content('value')
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
@@ -248,9 +176,10 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->content('value')->lang(Language::SPANISH)->render(),
-            ),
+            Defs::tag()
+                ->content('value')
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -263,9 +192,10 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->content('value')->role('banner')->render(),
-            ),
+            Defs::tag()
+                ->content('value')
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -278,9 +208,10 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->content('value')->role(Role::BANNER)->render(),
-            ),
+            Defs::tag()
+                ->content('value')
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -293,9 +224,10 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->content('value')->style('test-value')->render(),
-            ),
+            Defs::tag()
+                ->content('value')
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
@@ -308,10 +240,32 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()->content('value')->tabIndex(3)->render(),
-            ),
+            Defs::tag()
+                ->content('value')
+                ->tabIndex(3)
+                ->render(),
             "Failed asserting that element renders correctly with 'tabindex' attribute.",
+        );
+    }
+
+    public function testRenderWithTheme(): void
+    {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            ['class' => 'default-class'],
+        );
+
+        self::assertEquals(
+            <<<HTML
+            <defs class="default-class">
+            value
+            </defs>
+            HTML,
+            Defs::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->content('value')
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -323,39 +277,33 @@ final class DefsTest extends TestCase
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Defs::tag()->content('value'),
-            ),
+            (string) Defs::tag()->content('value'),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
 
-    public function testRenderWithUserOverridesConfigDefaults(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.defs',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <defs class="from-global" id="id-user">
+            <defs class="from-theme" id="id-user">
             value
             </defs>
             HTML,
-            LineEndingNormalizer::normalize(
-                Defs::tag()
-                    ->config($config, new ComponentContext('defs'))
-                    ->id('id-user')
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Defs::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->content('value')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 }

@@ -2,66 +2,36 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Rect;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{FillRule, StrokeLineCap, StrokeLineJoin, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\Rect;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{FillRule, StrokeLineCap, StrokeLineJoin};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Rect} element rendering and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Rect::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Rect::tag()}.
  *
  * {@see Rect} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class RectTest extends TestCase
 {
-    public function testRenderWithAccesskey(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <rect accesskey="k"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->accesskey('k')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'accesskey' attribute.",
-        );
-    }
-
     public function testRenderWithAddAriaAttribute(): void
     {
         self::assertEquals(
             <<<HTML
             <rect aria-pressed="true"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->addAriaAttribute('pressed', true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <rect aria-pressed="true"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->addAriaAttribute(Aria::PRESSED, true)->render(),
-            ),
+            Rect::tag()
+                ->addAriaAttribute('pressed', true)
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -72,22 +42,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect data-value="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->addDataAttribute('value', 'value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <rect data-value="value"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->addDataAttribute(Data::VALUE, 'value')->render(),
-            ),
+            Rect::tag()
+                ->addDataAttribute('value', 'value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -98,17 +55,15 @@ final class RectTest extends TestCase
             <<<HTML
             <rect aria-controls="modal-1" aria-hidden="false" aria-label="Close"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->render(),
-            ),
+            Rect::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +74,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->attributes(['class' => 'value'])->render(),
-            ),
+            Rect::tag()
+                ->attributes(['class' => 'value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -132,9 +87,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->class('value')->render(),
-            ),
+            Rect::tag()
+                ->class('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -145,61 +100,10 @@ final class RectTest extends TestCase
             <<<HTML
             <rect data-value="test-value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Rect::tag()
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <rect class="default-class"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag(['class' => 'default-class'])->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.rect',
-                    new Cookbook(new Call('class', 'default-class'), new Call('title', 'default-title')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <rect class="default-class" title="default-title"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()
-                    ->config($config, new ComponentContext('rect'))
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDir(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <rect dir="rtl"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->dir('rtl')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'dir' attribute.",
         );
     }
 
@@ -209,9 +113,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect fill="#ff0000"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->fill('#ff0000')->render(),
-            ),
+            Rect::tag()
+                ->fill('#ff0000')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill' attribute.",
         );
     }
@@ -222,9 +126,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect fill-opacity="0.7"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->fillOpacity('0.7')->render(),
-            ),
+            Rect::tag()
+                ->fillOpacity('0.7')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-opacity' attribute.",
         );
     }
@@ -235,9 +139,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect fill-rule="evenodd"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->fillRule('evenodd')->render(),
-            ),
+            Rect::tag()
+                ->fillRule('evenodd')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
         );
     }
@@ -248,9 +152,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect fill-rule="nonzero"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->fillRule(FillRule::NONZERO)->render(),
-            ),
+            Rect::tag()
+                ->fillRule(FillRule::NONZERO)
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
         );
     }
@@ -261,23 +165,10 @@ final class RectTest extends TestCase
             <<<HTML
             <rect height="150"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->height(150)->render(),
-            ),
+            Rect::tag()
+                ->height(150)
+                ->render(),
             "Failed asserting that element renders correctly with 'height' attribute.",
-        );
-    }
-
-    public function testRenderWithHidden(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <rect hidden="hidden"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->hidden(true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'hidden' attribute.",
         );
     }
 
@@ -287,22 +178,22 @@ final class RectTest extends TestCase
             <<<HTML
             <rect id="test-id"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->id('test-id')->render(),
-            ),
+            Rect::tag()
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
             <rect lang="es"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->lang(Language::SPANISH)->render(),
-            ),
+            Rect::tag()
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -313,9 +204,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect opacity="0.5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->opacity('0.5')->render(),
-            ),
+            Rect::tag()
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -326,9 +217,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect pathLength="400"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->pathLength(400)->render(),
-            ),
+            Rect::tag()
+                ->pathLength(400)
+                ->render(),
             "Failed asserting that element renders correctly with 'pathLength' attribute.",
         );
     }
@@ -339,9 +230,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->role('banner')->render(),
-            ),
+            Rect::tag()
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -352,9 +243,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->role(Role::BANNER)->render(),
-            ),
+            Rect::tag()
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -365,9 +256,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect rx="10"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->rx(10)->render(),
-            ),
+            Rect::tag()
+                ->rx(10)
+                ->render(),
             "Failed asserting that element renders correctly with 'rx' attribute.",
         );
     }
@@ -378,9 +269,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect ry="5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->ry(5)->render(),
-            ),
+            Rect::tag()
+                ->ry(5)
+                ->render(),
             "Failed asserting that element renders correctly with 'ry' attribute.",
         );
     }
@@ -391,9 +282,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect stroke="#00ff00"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->stroke('#00ff00')->render(),
-            ),
+            Rect::tag()
+                ->stroke('#00ff00')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke' attribute.",
         );
     }
@@ -404,9 +295,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect stroke-dasharray="5,5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->strokeDashArray('5,5')->render(),
-            ),
+            Rect::tag()
+                ->strokeDashArray('5,5')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-dasharray' attribute.",
         );
     }
@@ -417,9 +308,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect stroke-linecap="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->strokeLineCap('round')->render(),
-            ),
+            Rect::tag()
+                ->strokeLineCap('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -430,9 +321,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect stroke-linecap="square"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->strokeLineCap(StrokeLineCap::SQUARE)->render(),
-            ),
+            Rect::tag()
+                ->strokeLineCap(StrokeLineCap::SQUARE)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -443,9 +334,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->strokeLineJoin('round')->render(),
-            ),
+            Rect::tag()
+                ->strokeLineJoin('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -456,9 +347,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->strokeLineJoin(StrokeLineJoin::ROUND)->render(),
-            ),
+            Rect::tag()
+                ->strokeLineJoin(StrokeLineJoin::ROUND)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -469,9 +360,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect stroke-miterlimit="10"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->strokeMiterlimit(10)->render(),
-            ),
+            Rect::tag()
+                ->strokeMiterlimit(10)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-miterlimit' attribute.",
         );
     }
@@ -482,9 +373,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect stroke-opacity="0.8"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->strokeOpacity(0.8)->render(),
-            ),
+            Rect::tag()
+                ->strokeOpacity(0.8)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-opacity' attribute.",
         );
     }
@@ -495,9 +386,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect stroke-width="2"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->strokeWidth('2')->render(),
-            ),
+            Rect::tag()
+                ->strokeWidth('2')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-width' attribute.",
         );
     }
@@ -508,23 +399,31 @@ final class RectTest extends TestCase
             <<<HTML
             <rect style='test-value'/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->style('test-value')->render(),
-            ),
+            Rect::tag()
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
 
-    public function testRenderWithTitle(): void
+    public function testRenderWithTheme(): void
     {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'default-class',
+                'title' => 'default-title',
+            ],
+        );
+
         self::assertEquals(
             <<<HTML
-            <rect title="test-value"/>
+            <rect class="default-class" title="default-title"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->title('test-value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'title' attribute.",
+            Rect::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -534,9 +433,7 @@ final class RectTest extends TestCase
             <<<HTML
             <rect/>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Rect::tag(),
-            ),
+            (string) Rect::tag(),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -547,49 +444,32 @@ final class RectTest extends TestCase
             <<<HTML
             <rect transform="rotate(45)"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->transform('rotate(45)')->render(),
-            ),
+            Rect::tag()
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithTranslate(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        self::assertEquals(
-            <<<HTML
-            <rect translate="no"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->translate(false)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'translate' attribute.",
-        );
-    }
-
-    public function testRenderWithUserOverridesConfigDefaults(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.rect',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <rect class="from-global" id="id-user"/>
+            <rect class="from-theme" id="id-user"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()
-                    ->config($config, new ComponentContext('rect'))
-                    ->id('id-user')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Rect::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -599,9 +479,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect width="200"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->width(200)->render(),
-            ),
+            Rect::tag()
+                ->width(200)
+                ->render(),
             "Failed asserting that element renders correctly with 'width' attribute.",
         );
     }
@@ -612,9 +492,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect x="50"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->x(50)->render(),
-            ),
+            Rect::tag()
+                ->x(50)
+                ->render(),
             "Failed asserting that element renders correctly with 'x' attribute.",
         );
     }
@@ -625,9 +505,9 @@ final class RectTest extends TestCase
             <<<HTML
             <rect y="75"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Rect::tag()->y(75)->render(),
-            ),
+            Rect::tag()
+                ->y(75)
+                ->render(),
             "Failed asserting that element renders correctly with 'y' attribute.",
         );
     }
@@ -638,7 +518,7 @@ final class RectTest extends TestCase
 
         self::assertNotSame(
             $rect,
-            $rect->fill(''),
+            $rect->fill(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -648,12 +528,12 @@ final class RectTest extends TestCase
         );
         self::assertNotSame(
             $rect,
-            $rect->fillRule(''),
+            $rect->fillRule(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $rect,
-            $rect->height(''),
+            $rect->height(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -668,32 +548,32 @@ final class RectTest extends TestCase
         );
         self::assertNotSame(
             $rect,
-            $rect->rx(''),
+            $rect->rx(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $rect,
-            $rect->ry(''),
+            $rect->ry(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $rect,
-            $rect->stroke(''),
+            $rect->stroke(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $rect,
-            $rect->strokeDashArray(''),
+            $rect->strokeDashArray(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $rect,
-            $rect->strokeLineCap(''),
+            $rect->strokeLineCap(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $rect,
-            $rect->strokeLineJoin(''),
+            $rect->strokeLineJoin(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -708,120 +588,28 @@ final class RectTest extends TestCase
         );
         self::assertNotSame(
             $rect,
-            $rect->strokeWidth(''),
+            $rect->strokeWidth(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $rect,
-            $rect->transform(''),
+            $rect->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $rect,
-            $rect->width(''),
+            $rect->width(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $rect,
-            $rect->x(''),
+            $rect->x(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $rect,
-            $rect->y(''),
+            $rect->y(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Rect::tag()->fillOpacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillRuleValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::FILL_RULE->value,
-                implode("', '", Enum::normalizeStringArray(FillRule::cases())),
-            ),
-        );
-
-        Rect::tag()->fillRule('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Rect::tag()->opacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingPathLengthValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_POSITIVE_NUMBER_OR_NULL->getMessage(),
-        );
-
-        Rect::tag()->pathLength('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineCapValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINECAP->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineCap::cases())),
-            ),
-        );
-
-        Rect::tag()->strokeLineCap('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineJoinValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINEJOIN->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineJoin::cases())),
-            ),
-        );
-
-        Rect::tag()->strokeLineJoin('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeMiterlimitValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_GTE_ONE_OR_NULL->getMessage(),
-        );
-
-        Rect::tag()->strokeMiterlimit('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Rect::tag()->strokeOpacity('invalid-value');
     }
 }

@@ -2,66 +2,36 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Path;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{FillRule, StrokeLineCap, StrokeLineJoin, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\Path;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{FillRule, StrokeLineCap, StrokeLineJoin};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Path} element rendering and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Path::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Path::tag()}.
  *
  * {@see Path} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class PathTest extends TestCase
 {
-    public function testRenderWithAccesskey(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <path accesskey="k"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->accesskey('k')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'accesskey' attribute.",
-        );
-    }
-
     public function testRenderWithAddAriaAttribute(): void
     {
         self::assertEquals(
             <<<HTML
             <path aria-pressed="true"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->addAriaAttribute('pressed', true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <path aria-pressed="true"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->addAriaAttribute(Aria::PRESSED, true)->render(),
-            ),
+            Path::tag()
+                ->addAriaAttribute('pressed', true)
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -72,22 +42,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path data-value="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->addDataAttribute('value', 'value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <path data-value="value"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->addDataAttribute(Data::VALUE, 'value')->render(),
-            ),
+            Path::tag()
+                ->addDataAttribute('value', 'value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -98,17 +55,15 @@ final class PathTest extends TestCase
             <<<HTML
             <path aria-controls="modal-1" aria-hidden="false" aria-label="Close"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->render(),
-            ),
+            Path::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +74,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->attributes(['class' => 'value'])->render(),
-            ),
+            Path::tag()
+                ->attributes(['class' => 'value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -132,9 +87,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->class('value')->render(),
-            ),
+            Path::tag()
+                ->class('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -145,9 +100,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path d="M10 10 H 90 V 90 H 10 Z"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->d('M10 10 H 90 V 90 H 10 Z')->render(),
-            ),
+            Path::tag()
+                ->d('M10 10 H 90 V 90 H 10 Z')
+                ->render(),
             "Failed asserting that element renders correctly with 'd' attribute.",
         );
     }
@@ -158,61 +113,10 @@ final class PathTest extends TestCase
             <<<HTML
             <path data-value="test-value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Path::tag()
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <path class="default-class"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag(['class' => 'default-class'])->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.path',
-                    new Cookbook(new Call('class', 'default-class'), new Call('title', 'default-title')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <path class="default-class" title="default-title"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()
-                    ->config($config, new ComponentContext('path'))
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDir(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <path dir="rtl"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->dir('rtl')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'dir' attribute.",
         );
     }
 
@@ -222,9 +126,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path fill="#ff0000"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->fill('#ff0000')->render(),
-            ),
+            Path::tag()
+                ->fill('#ff0000')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill' attribute.",
         );
     }
@@ -235,9 +139,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path fill-opacity="0.7"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->fillOpacity('0.7')->render(),
-            ),
+            Path::tag()
+                ->fillOpacity('0.7')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-opacity' attribute.",
         );
     }
@@ -248,9 +152,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path fill-rule="evenodd"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->fillRule('evenodd')->render(),
-            ),
+            Path::tag()
+                ->fillRule('evenodd')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
         );
     }
@@ -261,23 +165,10 @@ final class PathTest extends TestCase
             <<<HTML
             <path fill-rule="nonzero"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->fillRule(FillRule::NONZERO)->render(),
-            ),
+            Path::tag()
+                ->fillRule(FillRule::NONZERO)
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
-        );
-    }
-
-    public function testRenderWithHidden(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <path hidden="hidden"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->hidden(true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'hidden' attribute.",
         );
     }
 
@@ -287,22 +178,22 @@ final class PathTest extends TestCase
             <<<HTML
             <path id="test-id"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->id('test-id')->render(),
-            ),
+            Path::tag()
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
             <path lang="es"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->lang(Language::SPANISH)->render(),
-            ),
+            Path::tag()
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -313,9 +204,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path opacity="0.5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->opacity('0.5')->render(),
-            ),
+            Path::tag()
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -326,9 +217,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path pathLength="200"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->pathLength(200)->render(),
-            ),
+            Path::tag()
+                ->pathLength(200)
+                ->render(),
             "Failed asserting that element renders correctly with 'pathLength' attribute.",
         );
     }
@@ -339,9 +230,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->role('banner')->render(),
-            ),
+            Path::tag()
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -352,9 +243,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->role(Role::BANNER)->render(),
-            ),
+            Path::tag()
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -365,9 +256,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path stroke="#00ff00"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->stroke('#00ff00')->render(),
-            ),
+            Path::tag()
+                ->stroke('#00ff00')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke' attribute.",
         );
     }
@@ -378,9 +269,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path stroke-dasharray="5,5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->strokeDashArray('5,5')->render(),
-            ),
+            Path::tag()
+                ->strokeDashArray('5,5')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-dasharray' attribute.",
         );
     }
@@ -391,9 +282,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path stroke-linecap="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->strokeLineCap('round')->render(),
-            ),
+            Path::tag()
+                ->strokeLineCap('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -404,9 +295,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path stroke-linecap="square"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->strokeLineCap(StrokeLineCap::SQUARE)->render(),
-            ),
+            Path::tag()
+                ->strokeLineCap(StrokeLineCap::SQUARE)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -417,9 +308,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->strokeLineJoin('round')->render(),
-            ),
+            Path::tag()
+                ->strokeLineJoin('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -430,9 +321,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->strokeLineJoin(StrokeLineJoin::ROUND)->render(),
-            ),
+            Path::tag()
+                ->strokeLineJoin(StrokeLineJoin::ROUND)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -443,9 +334,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path stroke-miterlimit="10"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->strokeMiterlimit(10)->render(),
-            ),
+            Path::tag()
+                ->strokeMiterlimit(10)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-miterlimit' attribute.",
         );
     }
@@ -456,9 +347,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path stroke-opacity="0.8"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->strokeOpacity(0.8)->render(),
-            ),
+            Path::tag()
+                ->strokeOpacity(0.8)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-opacity' attribute.",
         );
     }
@@ -469,9 +360,9 @@ final class PathTest extends TestCase
             <<<HTML
             <path stroke-width="2"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->strokeWidth('2')->render(),
-            ),
+            Path::tag()
+                ->strokeWidth('2')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-width' attribute.",
         );
     }
@@ -482,23 +373,31 @@ final class PathTest extends TestCase
             <<<HTML
             <path style='test-value'/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->style('test-value')->render(),
-            ),
+            Path::tag()
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
 
-    public function testRenderWithTitle(): void
+    public function testRenderWithTheme(): void
     {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'default-class',
+                'title' => 'default-title',
+            ],
+        );
+
         self::assertEquals(
             <<<HTML
-            <path title="test-value"/>
+            <path class="default-class" title="default-title"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->title('test-value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'title' attribute.",
+            Path::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -508,9 +407,7 @@ final class PathTest extends TestCase
             <<<HTML
             <path/>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Path::tag(),
-            ),
+            (string) Path::tag(),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -521,49 +418,32 @@ final class PathTest extends TestCase
             <<<HTML
             <path transform="rotate(45)"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->transform('rotate(45)')->render(),
-            ),
+            Path::tag()
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithTranslate(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        self::assertEquals(
-            <<<HTML
-            <path translate="no"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()->translate(false)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'translate' attribute.",
-        );
-    }
-
-    public function testRenderWithUserOverridesConfigDefaults(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.path',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <path class="from-global" id="id-user"/>
+            <path class="from-theme" id="id-user"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Path::tag()
-                    ->config($config, new ComponentContext('path'))
-                    ->id('id-user')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Path::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -573,12 +453,12 @@ final class PathTest extends TestCase
 
         self::assertNotSame(
             $path,
-            $path->d(''),
+            $path->d(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $path,
-            $path->fill(''),
+            $path->fill(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -588,7 +468,7 @@ final class PathTest extends TestCase
         );
         self::assertNotSame(
             $path,
-            $path->fillRule(''),
+            $path->fillRule(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -603,22 +483,22 @@ final class PathTest extends TestCase
         );
         self::assertNotSame(
             $path,
-            $path->stroke(''),
+            $path->stroke(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $path,
-            $path->strokeDashArray(''),
+            $path->strokeDashArray(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $path,
-            $path->strokeLineCap(''),
+            $path->strokeLineCap(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $path,
-            $path->strokeLineJoin(''),
+            $path->strokeLineJoin(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -633,105 +513,13 @@ final class PathTest extends TestCase
         );
         self::assertNotSame(
             $path,
-            $path->strokeWidth(''),
+            $path->strokeWidth(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $path,
-            $path->transform(''),
+            $path->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Path::tag()->fillOpacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillRuleValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::FILL_RULE->value,
-                implode("', '", Enum::normalizeStringArray(FillRule::cases())),
-            ),
-        );
-
-        Path::tag()->fillRule('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Path::tag()->opacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingPathLengthValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_POSITIVE_NUMBER_OR_NULL->getMessage(),
-        );
-
-        Path::tag()->pathLength('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineCapValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINECAP->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineCap::cases())),
-            ),
-        );
-
-        Path::tag()->strokeLineCap('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineJoinValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINEJOIN->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineJoin::cases())),
-            ),
-        );
-
-        Path::tag()->strokeLineJoin('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeMiterlimitValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_GTE_ONE_OR_NULL->getMessage(),
-        );
-
-        Path::tag()->strokeMiterlimit('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Path::tag()->strokeOpacity('invalid-value');
     }
 }

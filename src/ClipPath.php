@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
 use InvalidArgumentException;
-use UIAwesome\Html\Core\Element\BaseBlock;
-use UIAwesome\Html\Helper\Validator;
-use UIAwesome\Html\Svg\Internal\{HasOpacity, HasTransform};
-use UIAwesome\Html\Svg\Tag\SvgBlock;
-use UIAwesome\Html\Svg\Values\{CoordinateUnits, SvgAttribute};
+use Override;
+use uiawesome\html\core\element\BaseContainer;
+use uiawesome\html\svg\internal\{HasOpacity, HasTransform, SvgSyntax};
+use uiawesome\html\svg\tag\SvgBlock;
+use uiawesome\html\svg\values\{CoordinateUnits, SvgAttribute};
 
 /**
  * Represents the SVG `<clipPath>` (clipping path) element for defining clipping paths.
@@ -22,17 +22,15 @@ use UIAwesome\Html\Svg\Values\{CoordinateUnits, SvgAttribute};
  * property.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/clipPath
- * {@see BaseBlock} for the base block-level implementation.
+ * {@see BaseContainer} for the base implementation.
  */
-final class ClipPath extends BaseBlock
+final class ClipPath extends BaseContainer
 {
     use HasOpacity;
     use HasTransform;
 
     /**
      * Sets the `clipPathUnits` attribute for the `<clipPath>` element.
-     *
-     * Creates a new instance with the specified clip path units value for the rendered `<clipPath>` element.
      *
      * @param CoordinateUnits|string|null $value Clip path units value (for example, 'objectBoundingBox' or
      * 'userSpaceOnUse').
@@ -46,7 +44,7 @@ final class ClipPath extends BaseBlock
      */
     public function clipPathUnits(CoordinateUnits|string|null $value): self
     {
-        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::CLIP_PATH_UNITS);
+        SvgSyntax::exactKeyword($value, CoordinateUnits::class, SvgAttribute::CLIP_PATH_UNITS);
 
         return $this->addAttribute(SvgAttribute::CLIP_PATH_UNITS, $value);
     }
@@ -58,6 +56,7 @@ final class ClipPath extends BaseBlock
      *
      * {@see SvgBlock} for valid SVG block-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgBlock::CLIP_PATH;

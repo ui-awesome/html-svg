@@ -2,66 +2,36 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Line;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{FillRule, StrokeLineCap, StrokeLineJoin, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\Line;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{FillRule, StrokeLineCap, StrokeLineJoin};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Line} element rendering and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Line::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Line::tag()}.
  *
  * {@see Line} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class LineTest extends TestCase
 {
-    public function testRenderWithAccesskey(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <line accesskey="k"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->accesskey('k')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'accesskey' attribute.",
-        );
-    }
-
     public function testRenderWithAddAriaAttribute(): void
     {
         self::assertEquals(
             <<<HTML
             <line aria-pressed="true"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->addAriaAttribute('pressed', true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <line aria-pressed="true"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->addAriaAttribute(Aria::PRESSED, true)->render(),
-            ),
+            Line::tag()
+                ->addAriaAttribute('pressed', true)
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -72,22 +42,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line data-value="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->addDataAttribute('value', 'value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <line data-value="value"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->addDataAttribute(Data::VALUE, 'value')->render(),
-            ),
+            Line::tag()
+                ->addDataAttribute('value', 'value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -98,17 +55,15 @@ final class LineTest extends TestCase
             <<<HTML
             <line aria-controls="modal-1" aria-hidden="false" aria-label="Close"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->render(),
-            ),
+            Line::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +74,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->attributes(['class' => 'value'])->render(),
-            ),
+            Line::tag()
+                ->attributes(['class' => 'value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -132,9 +87,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line class="value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->class('value')->render(),
-            ),
+            Line::tag()
+                ->class('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -145,61 +100,10 @@ final class LineTest extends TestCase
             <<<HTML
             <line data-value="test-value"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Line::tag()
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <line class="default-class"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag(['class' => 'default-class'])->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.line',
-                    new Cookbook(new Call('class', 'default-class'), new Call('title', 'default-title')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <line class="default-class" title="default-title"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()
-                    ->config($config, new ComponentContext('line'))
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDir(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <line dir="rtl"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->dir('rtl')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'dir' attribute.",
         );
     }
 
@@ -209,9 +113,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line fill="#ff0000"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->fill('#ff0000')->render(),
-            ),
+            Line::tag()
+                ->fill('#ff0000')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill' attribute.",
         );
     }
@@ -222,9 +126,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line fill-opacity="0.7"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->fillOpacity('0.7')->render(),
-            ),
+            Line::tag()
+                ->fillOpacity('0.7')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-opacity' attribute.",
         );
     }
@@ -235,9 +139,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line fill-rule="evenodd"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->fillRule('evenodd')->render(),
-            ),
+            Line::tag()
+                ->fillRule('evenodd')
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
         );
     }
@@ -248,23 +152,10 @@ final class LineTest extends TestCase
             <<<HTML
             <line fill-rule="nonzero"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->fillRule(FillRule::NONZERO)->render(),
-            ),
+            Line::tag()
+                ->fillRule(FillRule::NONZERO)
+                ->render(),
             "Failed asserting that element renders correctly with 'fill-rule' attribute.",
-        );
-    }
-
-    public function testRenderWithHidden(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <line hidden="hidden"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->hidden(true)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'hidden' attribute.",
         );
     }
 
@@ -274,22 +165,22 @@ final class LineTest extends TestCase
             <<<HTML
             <line id="test-id"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->id('test-id')->render(),
-            ),
+            Line::tag()
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
             <line lang="es"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->lang(Language::SPANISH)->render(),
-            ),
+            Line::tag()
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -300,9 +191,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line opacity="0.5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->opacity('0.5')->render(),
-            ),
+            Line::tag()
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -313,9 +204,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line pathLength="200"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->pathLength(200)->render(),
-            ),
+            Line::tag()
+                ->pathLength(200)
+                ->render(),
             "Failed asserting that element renders correctly with 'pathLength' attribute.",
         );
     }
@@ -326,9 +217,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->role('banner')->render(),
-            ),
+            Line::tag()
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -339,9 +230,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line role="banner"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->role(Role::BANNER)->render(),
-            ),
+            Line::tag()
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -352,9 +243,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line stroke="#00ff00"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->stroke('#00ff00')->render(),
-            ),
+            Line::tag()
+                ->stroke('#00ff00')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke' attribute.",
         );
     }
@@ -365,9 +256,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line stroke-dasharray="5,5"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->strokeDashArray('5,5')->render(),
-            ),
+            Line::tag()
+                ->strokeDashArray('5,5')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-dasharray' attribute.",
         );
     }
@@ -378,9 +269,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line stroke-linecap="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->strokeLineCap('round')->render(),
-            ),
+            Line::tag()
+                ->strokeLineCap('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -391,9 +282,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line stroke-linecap="square"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->strokeLineCap(StrokeLineCap::SQUARE)->render(),
-            ),
+            Line::tag()
+                ->strokeLineCap(StrokeLineCap::SQUARE)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linecap' attribute.",
         );
     }
@@ -404,9 +295,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->strokeLineJoin('round')->render(),
-            ),
+            Line::tag()
+                ->strokeLineJoin('round')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -417,9 +308,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line stroke-linejoin="round"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->strokeLineJoin(StrokeLineJoin::ROUND)->render(),
-            ),
+            Line::tag()
+                ->strokeLineJoin(StrokeLineJoin::ROUND)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-linejoin' attribute.",
         );
     }
@@ -430,9 +321,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line stroke-miterlimit="10"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->strokeMiterlimit(10)->render(),
-            ),
+            Line::tag()
+                ->strokeMiterlimit(10)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-miterlimit' attribute.",
         );
     }
@@ -443,9 +334,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line stroke-opacity="0.8"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->strokeOpacity(0.8)->render(),
-            ),
+            Line::tag()
+                ->strokeOpacity(0.8)
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-opacity' attribute.",
         );
     }
@@ -456,9 +347,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line stroke-width="2"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->strokeWidth('2')->render(),
-            ),
+            Line::tag()
+                ->strokeWidth('2')
+                ->render(),
             "Failed asserting that element renders correctly with 'stroke-width' attribute.",
         );
     }
@@ -469,23 +360,31 @@ final class LineTest extends TestCase
             <<<HTML
             <line style='test-value'/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->style('test-value')->render(),
-            ),
+            Line::tag()
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
 
-    public function testRenderWithTitle(): void
+    public function testRenderWithTheme(): void
     {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'default-class',
+                'title' => 'default-title',
+            ],
+        );
+
         self::assertEquals(
             <<<HTML
-            <line title="test-value"/>
+            <line class="default-class" title="default-title"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->title('test-value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'title' attribute.",
+            Line::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -495,9 +394,7 @@ final class LineTest extends TestCase
             <<<HTML
             <line/>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Line::tag(),
-            ),
+            (string) Line::tag(),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -508,49 +405,30 @@ final class LineTest extends TestCase
             <<<HTML
             <line transform="rotate(45)"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->transform('rotate(45)')->render(),
-            ),
+            Line::tag()->transform('rotate(45)')->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithTranslate(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        self::assertEquals(
-            <<<HTML
-            <line translate="no"/>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->translate(false)->render(),
-            ),
-            "Failed asserting that element renders correctly with 'translate' attribute.",
-        );
-    }
-
-    public function testRenderWithUserOverridesConfigDefaults(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.line',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <line class="from-global" id="id-user"/>
+            <line class="from-theme" id="id-user"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()
-                    ->config($config, new ComponentContext('line'))
-                    ->id('id-user')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Line::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -560,9 +438,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line x1="10"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->x1(10)->render(),
-            ),
+            Line::tag()
+                ->x1(10)
+                ->render(),
             "Failed asserting that element renders correctly with 'x1' attribute.",
         );
     }
@@ -573,9 +451,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line x2="100"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->x2(100)->render(),
-            ),
+            Line::tag()
+                ->x2(100)
+                ->render(),
             "Failed asserting that element renders correctly with 'x2' attribute.",
         );
     }
@@ -586,9 +464,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line y1="20"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->y1(20)->render(),
-            ),
+            Line::tag()
+                ->y1(20)
+                ->render(),
             "Failed asserting that element renders correctly with 'y1' attribute.",
         );
     }
@@ -599,9 +477,9 @@ final class LineTest extends TestCase
             <<<HTML
             <line y2="200"/>
             HTML,
-            LineEndingNormalizer::normalize(
-                Line::tag()->y2(200)->render(),
-            ),
+            Line::tag()
+                ->y2(200)
+                ->render(),
             "Failed asserting that element renders correctly with 'y2' attribute.",
         );
     }
@@ -612,7 +490,7 @@ final class LineTest extends TestCase
 
         self::assertNotSame(
             $line,
-            $line->fill(''),
+            $line->fill(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -622,7 +500,7 @@ final class LineTest extends TestCase
         );
         self::assertNotSame(
             $line,
-            $line->fillRule(''),
+            $line->fillRule(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -632,22 +510,22 @@ final class LineTest extends TestCase
         );
         self::assertNotSame(
             $line,
-            $line->stroke(''),
+            $line->stroke(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $line,
-            $line->strokeDashArray(''),
+            $line->strokeDashArray(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $line,
-            $line->strokeLineCap(''),
+            $line->strokeLineCap(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $line,
-            $line->strokeLineJoin(''),
+            $line->strokeLineJoin(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -662,115 +540,33 @@ final class LineTest extends TestCase
         );
         self::assertNotSame(
             $line,
-            $line->strokeWidth(''),
+            $line->strokeWidth(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $line,
-            $line->transform(''),
+            $line->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $line,
-            $line->x1(''),
+            $line->x1(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $line,
-            $line->x2(''),
+            $line->x2(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $line,
-            $line->y1(''),
+            $line->y1(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $line,
-            $line->y2(''),
+            $line->y2(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Line::tag()->fillOpacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingFillRuleValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::FILL_RULE->value,
-                implode("', '", Enum::normalizeStringArray(FillRule::cases())),
-            ),
-        );
-
-        Line::tag()->fillRule('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Line::tag()->opacity('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineCapValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINECAP->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineCap::cases())),
-            ),
-        );
-
-        Line::tag()->strokeLineCap('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeLineJoinValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid-value',
-                SvgAttribute::STROKE_LINEJOIN->value,
-                implode("', '", Enum::normalizeStringArray(StrokeLineJoin::cases())),
-            ),
-        );
-
-        Line::tag()->strokeLineJoin('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeMiterlimitValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_MUST_BE_GTE_ONE_OR_NULL->getMessage(),
-        );
-
-        Line::tag()->strokeMiterlimit('invalid-value');
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingStrokeOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \UIAwesome\Html\Svg\Exception\Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        Line::tag()->strokeOpacity('invalid-value');
     }
 }

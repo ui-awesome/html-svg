@@ -2,16 +2,15 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
 use InvalidArgumentException;
-use Stringable;
-use UIAwesome\Html\Core\Element\BaseBlock;
-use UIAwesome\Html\Helper\Validator;
-use UIAwesome\Html\Svg\Internal\{HasFill, HasOpacity, HasPosition, HasStroke, HasTransform};
-use UIAwesome\Html\Svg\Tag\SvgBlock;
-use UIAwesome\Html\Svg\Values\{
+use Override;
+use uiawesome\html\core\element\BaseContainer;
+use uiawesome\html\svg\internal\{HasFill, HasOpacity, HasPosition, HasStroke, HasTransform, SvgSyntax};
+use uiawesome\html\svg\tag\SvgBlock;
+use uiawesome\html\svg\values\{
     DominantBaseline,
     FontStyle,
     LengthAdjust,
@@ -21,7 +20,6 @@ use UIAwesome\Html\Svg\Values\{
     TextDecorationStyle,
     WritingMode,
 };
-use UnitEnum;
 
 /**
  * Represents the SVG `<text>` (text) element for rendering text content in SVG graphics.
@@ -32,9 +30,9 @@ use UnitEnum;
  * The `<text>` element defines text content with positioning, layout, and typography attributes.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/text
- * {@see BaseBlock} for the base block-level implementation.
+ * {@see BaseContainer} for the base implementation.
  */
-final class Text extends BaseBlock
+final class Text extends BaseContainer
 {
     use HasFill;
     use HasOpacity;
@@ -44,8 +42,6 @@ final class Text extends BaseBlock
 
     /**
      * Sets SVG `dominant-baseline` attribute for the element.
-     *
-     * Creates a new instance with the specified dominant baseline value for the rendered element.
      *
      * @param DominantBaseline|string|null $value Dominant baseline value to set for the element. Accepts 'auto',
      * 'alphabetic', 'middle', 'central', 'hanging', 'mathematical', 'ideographic', 'text-top', 'text-bottom',
@@ -60,15 +56,13 @@ final class Text extends BaseBlock
      */
     public function dominantBaseline(DominantBaseline|string|null $value): static
     {
-        Validator::oneOfEnum($value, DominantBaseline::class, SvgAttribute::DOMINANT_BASELINE);
+        SvgSyntax::keyword($value, DominantBaseline::class, SvgAttribute::DOMINANT_BASELINE);
 
         return $this->addAttribute(SvgAttribute::DOMINANT_BASELINE, $value);
     }
 
     /**
      * Sets the SVG `dx` attribute for the element.
-     *
-     * Creates a new instance with the specified dx-offset value for the rendered element.
      *
      * @param float|int|string|null $value DX offset value (for example, '10', '5 10 15', or `null` to unset).
      *
@@ -84,8 +78,6 @@ final class Text extends BaseBlock
     /**
      * Sets the SVG `dy` attribute for the element.
      *
-     * Creates a new instance with the specified dy-offset value for the rendered element.
-     *
      * @param float|int|string|null $value DY offset value (for example, '10', '5 10 15', or `null` to unset).
      *
      * @return static New instance with the updated `dy` attribute.
@@ -99,8 +91,6 @@ final class Text extends BaseBlock
 
     /**
      * Sets the SVG `font-family` attribute for the element.
-     *
-     * Creates a new instance with the specified font family value for the rendered element.
      *
      * @param string|null $value Font family value (for example, 'Arial', 'Arial, sans-serif', or `null` to unset).
      *
@@ -116,9 +106,9 @@ final class Text extends BaseBlock
     /**
      * Sets the SVG `font-size` attribute for the element.
      *
-     * Creates a new instance with the specified font size value for the rendered element.
-     *
      * @param float|int|string|null $value Font size value (for example, '16', '1.2em', '120%', or `null` to unset).
+     *
+     * @throws InvalidArgumentException If the value is not valid.
      *
      * @return static New instance with the updated `font-size` attribute.
      *
@@ -126,18 +116,18 @@ final class Text extends BaseBlock
      */
     public function fontSize(float|int|string|null $value): static
     {
+        SvgSyntax::FONT_SIZE->validate($value, SvgAttribute::FONT_SIZE);
+
         return $this->addAttribute(SvgAttribute::FONT_SIZE, $value);
     }
 
     /**
      * Sets SVG `font-style` attribute for the element.
      *
-     * Creates a new instance with the specified font style value for the rendered element.
-     *
      * @param FontStyle|string|null $value Font style value to set for the element. Accepts 'normal', 'italic',
-     * 'oblique', {@see FontStyle} enum, or `null` to unset.
+     * 'oblique' with an optional angle (for example, 'oblique 10deg'), {@see FontStyle} enum, or `null` to unset.
      *
-     * @throws InvalidArgumentException If the provided value is not a valid {@see FontStyle} enum or string.
+     * @throws InvalidArgumentException If the value is not valid.
      *
      * @return static New instance with the updated `font-style` attribute.
      *
@@ -146,7 +136,7 @@ final class Text extends BaseBlock
      */
     public function fontStyle(FontStyle|string|null $value): static
     {
-        Validator::oneOfEnum($value, FontStyle::class, SvgAttribute::FONT_STYLE);
+        SvgSyntax::FONT_STYLE->validate($value, SvgAttribute::FONT_STYLE);
 
         return $this->addAttribute(SvgAttribute::FONT_STYLE, $value);
     }
@@ -154,23 +144,19 @@ final class Text extends BaseBlock
     /**
      * Sets the SVG `font-weight` attribute for the element.
      *
-     * Creates a new instance with the specified font weight value for the rendered element.
-     *
-     * @param int|string|null $value Font weight value (for example, '700', 'bold', or `null` to unset).
+     * @param float|int|string|null $value Font weight value (for example, '700', 'bold', or `null` to unset).
      *
      * @return static New instance with the updated `font-weight` attribute.
      *
      * @see https://www.w3.org/TR/css-fonts-3/#font-weight-prop
      */
-    public function fontWeight(int|string|null $value): static
+    public function fontWeight(float|int|string|null $value): static
     {
         return $this->addAttribute(SvgAttribute::FONT_WEIGHT, $value);
     }
 
     /**
      * Sets SVG `lengthAdjust` attribute for the element.
-     *
-     * Creates a new instance with the specified length adjust value for the rendered element.
      *
      * @param LengthAdjust|string|null $value Length adjust value (for example, 'spacing', {@see LengthAdjust} enum,
      * or `null` to unset).
@@ -184,15 +170,13 @@ final class Text extends BaseBlock
      */
     public function lengthAdjust(LengthAdjust|string|null $value): static
     {
-        Validator::oneOfEnum($value, LengthAdjust::class, SvgAttribute::LENGTH_ADJUST);
+        SvgSyntax::exactKeyword($value, LengthAdjust::class, SvgAttribute::LENGTH_ADJUST);
 
         return $this->addAttribute(SvgAttribute::LENGTH_ADJUST, $value);
     }
 
     /**
      * Sets the SVG `letter-spacing` attribute for the element.
-     *
-     * Creates a new instance with the specified letter spacing value for the rendered element.
      *
      * @param float|int|string|null $value Letter spacing value (for example, '2', '0.1em', 'normal', or `null` to
      * unset).
@@ -209,8 +193,6 @@ final class Text extends BaseBlock
     /**
      * Sets the SVG `rotate` attribute for the element.
      *
-     * Creates a new instance with the specified rotation value for the rendered element.
-     *
      * @param float|int|string|null $value Rotate value (for example, '45', '10 20 30 40', or `null` to unset).
      *
      * @return static New instance with the updated `rotate` attribute.
@@ -225,8 +207,6 @@ final class Text extends BaseBlock
     /**
      * Sets SVG `text-anchor` attribute for the element.
      *
-     * Creates a new instance with the specified text anchor value for the rendered element.
-     *
      * @param string|TextAnchor|null $value Text anchor value to set for the element. Accepts 'start', 'middle', 'end',
      * {@see TextAnchor} enum, or `null` to unset.
      *
@@ -239,15 +219,13 @@ final class Text extends BaseBlock
      */
     public function textAnchor(string|TextAnchor|null $value): static
     {
-        Validator::oneOfEnum($value, TextAnchor::class, SvgAttribute::TEXT_ANCHOR);
+        SvgSyntax::keyword($value, TextAnchor::class, SvgAttribute::TEXT_ANCHOR);
 
         return $this->addAttribute(SvgAttribute::TEXT_ANCHOR, $value);
     }
 
     /**
      * Sets the SVG `text-decoration` shorthand attribute for the text element.
-     *
-     * Creates a new instance with the specified text decoration value for the rendered element.
      *
      * @param string|TextDecorationLine|TextDecorationStyle|null $value Text decoration shorthand value (for example,
      * 'underline wavy red', {@see TextDecorationLine} enum, or `null` to unset).
@@ -266,9 +244,9 @@ final class Text extends BaseBlock
     /**
      * Sets the SVG `textLength` attribute for the element.
      *
-     * Creates a new instance with the specified text length value for the rendered element.
-     *
      * @param float|int|string|null $value Text length value (for example, '100', '50%', or `null` to unset).
+     *
+     * @throws InvalidArgumentException If the value is not valid.
      *
      * @return static New instance with the updated `textLength` attribute.
      *
@@ -276,25 +254,13 @@ final class Text extends BaseBlock
      */
     public function textLength(float|int|string|null $value): static
     {
+        SvgSyntax::LENGTH->validate($value, SvgAttribute::TEXT_LENGTH);
+
         return $this->addAttribute(SvgAttribute::TEXT_LENGTH, $value);
     }
 
     /**
-     * Sets the `title` attribute.
-     *
-     * @param string|Stringable|UnitEnum|null $value Advisory title text, or `null` to remove the attribute.
-     *
-     * @return static New instance with the updated `title` attribute.
-     */
-    public function title(string|Stringable|UnitEnum|null $value): static
-    {
-        return $this->addAttribute(SvgAttribute::TITLE, $value);
-    }
-
-    /**
      * Sets the SVG `word-spacing` attribute for the element.
-     *
-     * Creates a new instance with the specified word spacing value for the rendered element.
      *
      * @param float|int|string|null $value Word spacing value (for example, '5', '0.5em', 'normal', or `null` to
      * unset).
@@ -311,8 +277,6 @@ final class Text extends BaseBlock
     /**
      * Sets SVG `writing-mode` attribute for the element.
      *
-     * Creates a new instance with the specified writing mode value for the rendered element.
-     *
      * @param string|WritingMode|null $value Writing mode value to set for the element. Accepts 'horizontal-tb',
      * 'vertical-rl', 'vertical-lr', 'sideways-rl', 'sideways-lr', {@see WritingMode} enum, or `null` to unset.
      *
@@ -325,7 +289,7 @@ final class Text extends BaseBlock
      */
     public function writingMode(string|WritingMode|null $value): static
     {
-        Validator::oneOfEnum($value, WritingMode::class, SvgAttribute::WRITING_MODE);
+        SvgSyntax::keyword($value, WritingMode::class, SvgAttribute::WRITING_MODE);
 
         return $this->addAttribute(SvgAttribute::WRITING_MODE, $value);
     }
@@ -337,6 +301,7 @@ final class Text extends BaseBlock
      *
      * {@see SvgBlock} for valid SVG block-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgBlock::TEXT;

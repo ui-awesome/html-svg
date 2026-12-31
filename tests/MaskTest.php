@@ -2,27 +2,26 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Mask;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{CoordinateUnits, MaskType, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\helper\Enum;
+use uiawesome\html\helper\exception\Message;
+use uiawesome\html\svg\Mask;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{CoordinateUnits, MaskType, SvgAttribute};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Mask} element rendering, content, and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Mask::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Mask::tag()}.
  *
  * {@see Mask} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class MaskTest extends TestCase
@@ -35,24 +34,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->addAriaAttribute('pressed', true)->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <mask aria-pressed="true">
-            value
-            </mask>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->addAriaAttribute(Aria::PRESSED, true)->content('value')->render(),
-            ),
+            Mask::tag()
+                ->addAriaAttribute('pressed', true)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -65,24 +50,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->addDataAttribute('value', 'value')->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <mask data-value="value">
-            value
-            </mask>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->addDataAttribute(Data::VALUE, 'value')->content('value')->render(),
-            ),
+            Mask::tag()
+                ->addDataAttribute('value', 'value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -95,18 +66,16 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->content('value')
-                    ->render(),
-            ),
+            Mask::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +88,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->attributes(['class' => 'value'])->content('value')->render(),
-            ),
+            Mask::tag()
+                ->attributes(['class' => 'value'])
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -134,9 +104,7 @@ final class MaskTest extends TestCase
             Content
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->begin() . 'Content' . Mask::end(),
-            ),
+            Mask::tag()->begin() . 'Content' . Mask::end(),
             "Failed asserting that element renders correctly with 'begin()' and 'end()' methods.",
         );
     }
@@ -149,9 +117,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->class('value')->content('value')->render(),
-            ),
+            Mask::tag()
+                ->class('value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -164,9 +133,9 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->render(),
             'Failed asserting that element renders correctly with default values.',
         );
     }
@@ -179,53 +148,11 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <mask class="default-class">
-            value
-            </mask>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag(['class' => 'default-class'])->content('value')->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.mask',
-                    new Cookbook(new Call('class', 'default-class')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <mask class="default-class">
-            value
-            </mask>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()
-                    ->config($config, new ComponentContext('mask'))
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
         );
     }
 
@@ -237,9 +164,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->height('120%')->content('value')->render(),
-            ),
+            Mask::tag()
+                ->height('120%')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'height' attribute.",
         );
     }
@@ -252,14 +180,15 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->id('test-id')->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
@@ -267,9 +196,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->lang(Language::SPANISH)->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -282,9 +212,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->maskContentUnits('userSpaceOnUse')->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->maskContentUnits('userSpaceOnUse')
+                ->render(),
             "Failed asserting that element renders correctly with 'maskContentUnits' attribute.",
         );
     }
@@ -297,9 +228,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->maskContentUnits(CoordinateUnits::OBJECT_BOUNDING_BOX)->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->maskContentUnits(CoordinateUnits::OBJECT_BOUNDING_BOX)
+                ->render(),
             "Failed asserting that element renders correctly with 'maskContentUnits' attribute using enum.",
         );
     }
@@ -312,9 +244,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->maskType('luminance')->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->maskType('luminance')
+                ->render(),
             "Failed asserting that element renders correctly with 'mask-type' attribute.",
         );
     }
@@ -327,9 +260,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->maskType(MaskType::ALPHA)->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->maskType(MaskType::ALPHA)
+                ->render(),
             "Failed asserting that element renders correctly with 'mask-type' attribute using enum.",
         );
     }
@@ -342,9 +276,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->maskUnits('objectBoundingBox')->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->maskUnits('objectBoundingBox')
+                ->render(),
             "Failed asserting that element renders correctly with 'maskUnits' attribute.",
         );
     }
@@ -357,9 +292,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->maskUnits(CoordinateUnits::USER_SPACE_ON_USE)->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->maskUnits(CoordinateUnits::USER_SPACE_ON_USE)
+                ->render(),
             "Failed asserting that element renders correctly with 'maskUnits' attribute using enum.",
         );
     }
@@ -372,9 +308,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->role('banner')->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -387,9 +324,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->role(Role::BANNER)->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -402,9 +340,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->style('test-value')->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
@@ -417,10 +356,32 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->content('value')->tabIndex(3)->render(),
-            ),
+            Mask::tag()
+                ->content('value')
+                ->tabIndex(3)
+                ->render(),
             "Failed asserting that element renders correctly with 'tabindex' attribute.",
+        );
+    }
+
+    public function testRenderWithTheme(): void
+    {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            ['class' => 'default-class'],
+        );
+
+        self::assertEquals(
+            <<<HTML
+            <mask class="default-class">
+            value
+            </mask>
+            HTML,
+            Mask::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->content('value')
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -432,39 +393,33 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Mask::tag()->content('value'),
-            ),
+            (string) Mask::tag()->content('value'),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
 
-    public function testRenderWithUserOverridesConfigDefaults(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.mask',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <mask class="from-global" id="id-user">
+            <mask class="from-theme" id="id-user">
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()
-                    ->config($config, new ComponentContext('mask'))
-                    ->id('id-user')
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Mask::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->content('value')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -476,9 +431,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->width('120%')->content('value')->render(),
-            ),
+            Mask::tag()
+                ->width('120%')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'width' attribute.",
         );
     }
@@ -491,9 +447,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->x('-10%')->content('value')->render(),
-            ),
+            Mask::tag()
+                ->x('-10%')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'x' attribute.",
         );
     }
@@ -506,9 +463,10 @@ final class MaskTest extends TestCase
             value
             </mask>
             HTML,
-            LineEndingNormalizer::normalize(
-                Mask::tag()->y('-10%')->content('value')->render(),
-            ),
+            Mask::tag()
+                ->y('-10%')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'y' attribute.",
         );
     }
@@ -519,37 +477,37 @@ final class MaskTest extends TestCase
 
         self::assertNotSame(
             $mask,
-            $mask->height(''),
+            $mask->height(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $mask,
-            $mask->maskContentUnits(''),
+            $mask->maskContentUnits(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $mask,
-            $mask->maskType(''),
+            $mask->maskType(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $mask,
-            $mask->maskUnits(''),
+            $mask->maskUnits(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $mask,
-            $mask->width(''),
+            $mask->width(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $mask,
-            $mask->x(''),
+            $mask->x(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $mask,
-            $mask->y(''),
+            $mask->y(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
     }

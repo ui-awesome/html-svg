@@ -2,27 +2,26 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Filter;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Values\{CoordinateUnits, SvgAttribute};
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\helper\Enum;
+use uiawesome\html\helper\exception\Message;
+use uiawesome\html\svg\Filter;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\values\{CoordinateUnits, SvgAttribute};
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Filter} element rendering, content, and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Filter::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Filter::tag()}.
  *
  * {@see Filter} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class FilterTest extends TestCase
@@ -35,24 +34,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->addAriaAttribute('pressed', true)->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <filter aria-pressed="true">
-            value
-            </filter>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->addAriaAttribute(Aria::PRESSED, true)->content('value')->render(),
-            ),
+            Filter::tag()
+                ->addAriaAttribute('pressed', true)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -65,24 +50,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->addDataAttribute('value', 'value')->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <filter data-value="value">
-            value
-            </filter>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->addDataAttribute(Data::VALUE, 'value')->content('value')->render(),
-            ),
+            Filter::tag()
+                ->addDataAttribute('value', 'value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -95,18 +66,16 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->content('value')
-                    ->render(),
-            ),
+            Filter::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -119,9 +88,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->attributes(['class' => 'value'])->content('value')->render(),
-            ),
+            Filter::tag()
+                ->attributes(['class' => 'value'])
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -134,9 +104,7 @@ final class FilterTest extends TestCase
             Content
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->begin() . 'Content' . Filter::end(),
-            ),
+            Filter::tag()->begin() . 'Content' . Filter::end(),
             "Failed asserting that element renders correctly with 'begin()' and 'end()' methods.",
         );
     }
@@ -149,9 +117,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->class('value')->content('value')->render(),
-            ),
+            Filter::tag()
+                ->class('value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -164,9 +133,9 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->content('value')->render(),
-            ),
+            Filter::tag()
+                ->content('value')
+                ->render(),
             'Failed asserting that element renders correctly with default values.',
         );
     }
@@ -179,53 +148,11 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->content('value')->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Filter::tag()
+                ->content('value')
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <filter class="default-class">
-            value
-            </filter>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag(['class' => 'default-class'])->content('value')->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.filter',
-                    new Cookbook(new Call('class', 'default-class')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <filter class="default-class">
-            value
-            </filter>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()
-                    ->config($config, new ComponentContext('filter'))
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
         );
     }
 
@@ -237,9 +164,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->filterUnits('userSpaceOnUse')->content('value')->render(),
-            ),
+            Filter::tag()
+                ->filterUnits('userSpaceOnUse')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'filterUnits' attribute.",
         );
     }
@@ -252,9 +180,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->filterUnits(CoordinateUnits::USER_SPACE_ON_USE)->content('value')->render(),
-            ),
+            Filter::tag()
+                ->filterUnits(CoordinateUnits::USER_SPACE_ON_USE)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'filterUnits' attribute.",
         );
     }
@@ -267,9 +196,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->height('100')->content('value')->render(),
-            ),
+            Filter::tag()
+                ->height('100')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'height' attribute.",
         );
     }
@@ -282,14 +212,15 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->content('value')->id('test-id')->render(),
-            ),
+            Filter::tag()
+                ->content('value')
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
@@ -297,9 +228,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->content('value')->lang(Language::SPANISH)->render(),
-            ),
+            Filter::tag()
+                ->content('value')
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -312,9 +244,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->primitiveUnits('objectBoundingBox')->content('value')->render(),
-            ),
+            Filter::tag()
+                ->primitiveUnits('objectBoundingBox')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'primitiveUnits' attribute.",
         );
     }
@@ -327,9 +260,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->primitiveUnits(CoordinateUnits::OBJECT_BOUNDING_BOX)->content('value')->render(),
-            ),
+            Filter::tag()
+                ->primitiveUnits(CoordinateUnits::OBJECT_BOUNDING_BOX)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'primitiveUnits' attribute.",
         );
     }
@@ -342,9 +276,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->content('value')->role('banner')->render(),
-            ),
+            Filter::tag()
+                ->content('value')
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -357,9 +292,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->content('value')->role(Role::BANNER)->render(),
-            ),
+            Filter::tag()
+                ->content('value')
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -372,9 +308,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->content('value')->style('test-value')->render(),
-            ),
+            Filter::tag()
+                ->content('value')
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
@@ -387,10 +324,32 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->content('value')->tabIndex(3)->render(),
-            ),
+            Filter::tag()
+                ->content('value')
+                ->tabIndex(3)
+                ->render(),
             "Failed asserting that element renders correctly with 'tabindex' attribute.",
+        );
+    }
+
+    public function testRenderWithTheme(): void
+    {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            ['class' => 'default-class'],
+        );
+
+        self::assertEquals(
+            <<<HTML
+            <filter class="default-class">
+            value
+            </filter>
+            HTML,
+            Filter::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->content('value')
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -402,39 +361,33 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) Filter::tag()->content('value'),
-            ),
+            (string) Filter::tag()->content('value'),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
 
-    public function testRenderWithUserOverridesConfigDefaults(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.filter',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <filter class="from-global" id="id-user">
+            <filter class="from-theme" id="id-user">
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()
-                    ->config($config, new ComponentContext('filter'))
-                    ->id('id-user')
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Filter::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->content('value')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -446,9 +399,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->width('100')->content('value')->render(),
-            ),
+            Filter::tag()
+                ->width('100')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'width' attribute.",
         );
     }
@@ -461,9 +415,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->x('10')->content('value')->render(),
-            ),
+            Filter::tag()
+                ->x('10')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'x' attribute.",
         );
     }
@@ -476,9 +431,10 @@ final class FilterTest extends TestCase
             value
             </filter>
             HTML,
-            LineEndingNormalizer::normalize(
-                Filter::tag()->y('10')->content('value')->render(),
-            ),
+            Filter::tag()
+                ->y('10')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'y' attribute.",
         );
     }
@@ -489,32 +445,32 @@ final class FilterTest extends TestCase
 
         self::assertNotSame(
             $filter,
-            $filter->filterUnits(''),
+            $filter->filterUnits(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $filter,
-            $filter->height(''),
+            $filter->height(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $filter,
-            $filter->primitiveUnits(''),
+            $filter->primitiveUnits(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $filter,
-            $filter->width(''),
+            $filter->width(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $filter,
-            $filter->x(''),
+            $filter->x(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $filter,
-            $filter->y(''),
+            $filter->y(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
     }

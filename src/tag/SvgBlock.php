@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace uiawesome\html\svg\tag;
+
+/**
+ * Represents SVG block-level element names as enum cases.
+ *
+ * Provides the literal tag names for block-level SVG elements as backed string enum cases.
+ *
+ * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element
+ * {@see \BackedEnum} for backed enum behavior.
+ */
+enum SvgBlock: string
+{
+    /**
+     * `<clipPath>` - Defines a clipping path.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/clipPath
+     */
+    case CLIP_PATH = 'clipPath';
+
+    /**
+     * `<defs>` - Container for elements not rendered directly.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/defs
+     */
+    case DEFS = 'defs';
+
+    /**
+     * `<filter>` - Container for filter effects.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/filter
+     */
+    case FILTER = 'filter';
+
+    /**
+     * `<foreignObject>` - Renders foreign content (such as XHTML).
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/foreignObject
+     */
+    case FOREIGN_OBJECT = 'foreignObject';
+
+    /**
+     * `<g>` - Groups SVG shapes together.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/g
+     */
+    case G = 'g';
+
+    /**
+     * `<linearGradient>` - Defines a linear gradient.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/linearGradient
+     */
+    case LINEAR_GRADIENT = 'linearGradient';
+
+    /**
+     * `<marker>` - Defines a marker for paths.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/marker
+     */
+    case MARKER = 'marker';
+
+    /**
+     * `<mask>` - Container for masking content.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/mask
+     */
+    case MASK = 'mask';
+
+    /**
+     * `<pattern>` - Defines a pattern.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/pattern
+     */
+    case PATTERN = 'pattern';
+
+    /**
+     * `<radialGradient>` - Radial gradient definition.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/radialGradient
+     */
+    case RADIAL_GRADIENT = 'radialGradient';
+
+    /**
+     * `<svg>` - Root container for SVG graphics.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/svg
+     */
+    case SVG = 'svg';
+
+    /**
+     * `<symbol>` - Reusable symbol definition.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/symbol
+     */
+    case SYMBOL = 'symbol';
+
+    /**
+     * `<text>` - SVG text content element.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/text
+     */
+    case TEXT = 'text';
+}

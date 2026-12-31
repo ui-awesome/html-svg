@@ -2,26 +2,23 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
-use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language, Role};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Svg\Exception\Message;
-use UIAwesome\Html\Svg\ForeignObject;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
+use uiawesome\html\core\attribute\values\Role;
+use uiawesome\html\svg\ForeignObject;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see ForeignObject} element rendering, content, and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for
  * {@see ForeignObject::tag()}.
  *
  * {@see ForeignObject} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class ForeignObjectTest extends TestCase
@@ -34,24 +31,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->addAriaAttribute('pressed', true)->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <foreignObject aria-pressed="true">
-            value
-            </foreignObject>
-            HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->addAriaAttribute(Aria::PRESSED, true)->content('value')->render(),
-            ),
+            ForeignObject::tag()
+                ->addAriaAttribute('pressed', true)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -64,24 +47,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->addDataAttribute('value', 'value')->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <foreignObject data-value="value">
-            value
-            </foreignObject>
-            HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->addDataAttribute(Data::VALUE, 'value')->content('value')->render(),
-            ),
+            ForeignObject::tag()
+                ->addDataAttribute('value', 'value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -94,18 +63,16 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->content('value')
-                    ->render(),
-            ),
+            ForeignObject::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -118,9 +85,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->attributes(['class' => 'value'])->content('value')->render(),
-            ),
+            ForeignObject::tag()
+                ->attributes(['class' => 'value'])
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -133,9 +101,7 @@ final class ForeignObjectTest extends TestCase
             Content
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->begin() . 'Content' . ForeignObject::end(),
-            ),
+            ForeignObject::tag()->begin() . 'Content' . ForeignObject::end(),
             "Failed asserting that element renders correctly with 'begin()' and 'end()' methods.",
         );
     }
@@ -148,9 +114,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->class('value')->content('value')->render(),
-            ),
+            ForeignObject::tag()
+                ->class('value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
@@ -163,9 +130,9 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->content('value')->render(),
-            ),
+            ForeignObject::tag()
+                ->content('value')
+                ->render(),
             'Failed asserting that element renders correctly with default values.',
         );
     }
@@ -178,53 +145,11 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->content('value')->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            ForeignObject::tag()
+                ->content('value')
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <foreignObject class="default-class">
-            value
-            </foreignObject>
-            HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag(['class' => 'default-class'])->content('value')->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.foreignObject',
-                    new Cookbook(new Call('class', 'default-class')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <foreignObject class="default-class">
-            value
-            </foreignObject>
-            HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()
-                    ->config($config, new ComponentContext('foreignObject'))
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
         );
     }
 
@@ -236,9 +161,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->height('100')->content('value')->render(),
-            ),
+            ForeignObject::tag()
+                ->height('100')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'height' attribute.",
         );
     }
@@ -251,14 +177,15 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->content('value')->id('test-id')->render(),
-            ),
+            ForeignObject::tag()
+                ->content('value')
+                ->id('test-id')
+                ->render(),
             "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
-    public function testRenderWithLangUsingEnum(): void
+    public function testRenderWithLang(): void
     {
         self::assertEquals(
             <<<HTML
@@ -266,9 +193,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->content('value')->lang(Language::SPANISH)->render(),
-            ),
+            ForeignObject::tag()
+                ->content('value')
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -281,9 +209,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->content('value')->opacity('0.5')->render(),
-            ),
+            ForeignObject::tag()
+                ->content('value')
+                ->opacity('0.5')
+                ->render(),
             "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
@@ -296,9 +225,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->content('value')->role('banner')->render(),
-            ),
+            ForeignObject::tag()
+                ->content('value')
+                ->role('banner')
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -311,9 +241,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->content('value')->role(Role::BANNER)->render(),
-            ),
+            ForeignObject::tag()
+                ->content('value')
+                ->role(Role::BANNER)
+                ->render(),
             "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
@@ -326,9 +257,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->content('value')->style('test-value')->render(),
-            ),
+            ForeignObject::tag()
+                ->content('value')
+                ->style('test-value')
+                ->render(),
             "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
@@ -341,10 +273,32 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->content('value')->tabIndex(3)->render(),
-            ),
+            ForeignObject::tag()
+                ->content('value')
+                ->tabIndex(3)
+                ->render(),
             "Failed asserting that element renders correctly with 'tabindex' attribute.",
+        );
+    }
+
+    public function testRenderWithTheme(): void
+    {
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            ['class' => 'default-class'],
+        );
+
+        self::assertEquals(
+            <<<HTML
+            <foreignObject class="default-class">
+            value
+            </foreignObject>
+            HTML,
+            ForeignObject::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->content('value')
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -356,9 +310,7 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                (string) ForeignObject::tag()->content('value'),
-            ),
+            (string) ForeignObject::tag()->content('value'),
             "Failed asserting that '__toString()' method renders correctly.",
         );
     }
@@ -371,39 +323,36 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->content('value')->transform('rotate(45)')->render(),
-            ),
+            ForeignObject::tag()
+                ->content('value')
+                ->transform('rotate(45)')
+                ->render(),
             "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithUserOverridesConfigDefaults(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.foreignObject',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <foreignObject class="from-global" id="id-user">
+            <foreignObject class="from-theme" id="id-user">
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()
-                    ->config($config, new ComponentContext('foreignObject'))
-                    ->id('id-user')
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            ForeignObject::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->content('value')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -415,9 +364,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->width('100')->content('value')->render(),
-            ),
+            ForeignObject::tag()
+                ->width('100')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'width' attribute.",
         );
     }
@@ -430,9 +380,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->x('10')->content('value')->render(),
-            ),
+            ForeignObject::tag()
+                ->x('10')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'x' attribute.",
         );
     }
@@ -445,9 +396,10 @@ final class ForeignObjectTest extends TestCase
             value
             </foreignObject>
             HTML,
-            LineEndingNormalizer::normalize(
-                ForeignObject::tag()->y('10')->content('value')->render(),
-            ),
+            ForeignObject::tag()
+                ->y('10')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'y' attribute.",
         );
     }
@@ -458,7 +410,7 @@ final class ForeignObjectTest extends TestCase
 
         self::assertNotSame(
             $foreignObject,
-            $foreignObject->height(''),
+            $foreignObject->height(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
@@ -468,33 +420,23 @@ final class ForeignObjectTest extends TestCase
         );
         self::assertNotSame(
             $foreignObject,
-            $foreignObject->transform(''),
+            $foreignObject->transform(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $foreignObject,
-            $foreignObject->width(''),
+            $foreignObject->width(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $foreignObject,
-            $foreignObject->x(''),
+            $foreignObject->x(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $foreignObject,
-            $foreignObject->y(''),
+            $foreignObject->y(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
-    }
-
-    public function testThrowInvalidArgumentExceptionForSettingOpacityValue(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_OUT_OF_RANGE_OR_NULL->getMessage(0, 1),
-        );
-
-        ForeignObject::tag()->opacity('invalid-value');
     }
 }

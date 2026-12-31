@@ -2,12 +2,21 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseVoid;
-use UIAwesome\Html\Svg\Internal\{HasCenter, HasFill, HasOpacity, HasRadius, HasStroke, HasTransform, RendersEmptySvg};
-use UIAwesome\Html\Svg\Tag\SvgVoid;
+use Override;
+use uiawesome\html\svg\internal\{
+    BaseSvgVoid,
+    HasCenter,
+    HasFill,
+    HasOpacity,
+    HasPathLength,
+    HasRadius,
+    HasStroke,
+    HasTransform,
+};
+use uiawesome\html\svg\tag\SvgVoid;
 
 /**
  * Represents the SVG `<circle>` (circle) element for rendering circles.
@@ -18,17 +27,17 @@ use UIAwesome\Html\Svg\Tag\SvgVoid;
  * The `<circle>` element is an SVG basic shape used to create circles based on a center point and a radius.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/circle
- * {@see BaseVoid} for the base implementation.
+ * {@see BaseSvgVoid} for the base implementation.
  */
-final class Circle extends BaseVoid
+final class Circle extends BaseSvgVoid
 {
     use HasCenter;
     use HasFill;
     use HasOpacity;
+    use HasPathLength;
     use HasRadius;
     use HasStroke;
     use HasTransform;
-    use RendersEmptySvg;
 
     /**
      * Returns the tag enumeration for the `<circle>` element.
@@ -37,6 +46,7 @@ final class Circle extends BaseVoid
      *
      * {@see SvgVoid} for valid SVG void-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgVoid::CIRCLE;

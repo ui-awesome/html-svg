@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseVoid;
-use UIAwesome\Html\Svg\Internal\{
+use Override;
+use uiawesome\html\svg\internal\{
+    BaseSvgVoid,
     HasDimensions,
     HasFill,
     HasOpacity,
@@ -15,9 +16,8 @@ use UIAwesome\Html\Svg\Internal\{
     HasRadii,
     HasStroke,
     HasTransform,
-    RendersEmptySvg,
 };
-use UIAwesome\Html\Svg\Tag\SvgVoid;
+use uiawesome\html\svg\tag\SvgVoid;
 
 /**
  * Represents the SVG `<rect>` (rectangle) element for rendering rectangles.
@@ -28,9 +28,9 @@ use UIAwesome\Html\Svg\Tag\SvgVoid;
  * The `<rect>` element is an SVG basic shape used to create rectangles based on position and size attributes.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/rect
- * {@see BaseVoid} for the base implementation.
+ * {@see BaseSvgVoid} for the base implementation.
  */
-final class Rect extends BaseVoid
+final class Rect extends BaseSvgVoid
 {
     use HasDimensions;
     use HasFill;
@@ -40,7 +40,6 @@ final class Rect extends BaseVoid
     use HasRadii;
     use HasStroke;
     use HasTransform;
-    use RendersEmptySvg;
 
     /**
      * Returns the tag enumeration for the `<rect>` element.
@@ -49,6 +48,7 @@ final class Rect extends BaseVoid
      *
      * {@see SvgVoid} for valid SVG void-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgVoid::RECT;

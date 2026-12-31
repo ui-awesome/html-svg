@@ -2,19 +2,16 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use InvalidArgumentException;
-use PHPForge\Support\LineEndingNormalizer;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Attribute\Values\{Aria, Data, Language};
-use UIAwesome\Html\Core\Config\{Call, ComponentContext, Config, Cookbook, Recipe};
-use UIAwesome\Html\Helper\Enum;
-use UIAwesome\Html\Helper\Exception\Message;
-use UIAwesome\Html\Svg\Tests\Support\Stub\Theme;
-use UIAwesome\Html\Svg\Text;
-use UIAwesome\Html\Svg\Values\{
+use uiawesome\html\helper\Enum;
+use uiawesome\html\helper\exception\Message;
+use uiawesome\html\svg\tests\support\stub\Part;
+use uiawesome\html\svg\Text;
+use uiawesome\html\svg\values\{
     DominantBaseline,
     FontStyle,
     LengthAdjust,
@@ -24,14 +21,15 @@ use UIAwesome\Html\Svg\Values\{
     TextDecorationStyle,
     WritingMode
 };
+use uiawesome\theme\Theme;
 
 /**
  * Unit tests for {@see Text} element rendering, content, and attribute handling.
  *
- * Verifies rendered output, configuration precedence, immutability, and validation behavior for {@see Text::tag()}.
+ * Verifies rendered output, theme precedence, immutability, and validation behavior for {@see Text::tag()}.
  *
  * {@see Text} for element implementation details.
- * {@see Config} for application-scoped configuration.
+ * {@see Theme} for the answers that a theme applies.
  */
 #[Group('svg')]
 final class TextTest extends TestCase
@@ -44,24 +42,10 @@ final class TextTest extends TestCase
             value
             </text>
             HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()->addAriaAttribute('pressed', true)->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddAriaAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <text aria-pressed="true">
-            value
-            </text>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()->addAriaAttribute(Aria::PRESSED, true)->content('value')->render(),
-            ),
+            Text::tag()
+                ->addAriaAttribute('pressed', true)
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addAriaAttribute()' method.",
         );
     }
@@ -74,24 +58,10 @@ final class TextTest extends TestCase
             value
             </text>
             HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()->addDataAttribute('value', 'value')->content('value')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
-        );
-    }
-
-    public function testRenderWithAddDataAttributeUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <text data-value="value">
-            value
-            </text>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()->addDataAttribute(Data::VALUE, 'value')->content('value')->render(),
-            ),
+            Text::tag()
+                ->addDataAttribute('value', 'value')
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'addDataAttribute()' method.",
         );
     }
@@ -104,18 +74,16 @@ final class TextTest extends TestCase
             value
             </text>
             HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()
-                    ->ariaAttributes(
-                        [
-                            'controls' => static fn(): string => 'modal-1',
-                            'hidden' => false,
-                            'label' => 'Close',
-                        ],
-                    )
-                    ->content('value')
-                    ->render(),
-            ),
+            Text::tag()
+                ->ariaAttributes(
+                    [
+                        'controls' => static fn(): string => 'modal-1',
+                        'hidden' => false,
+                        'label' => 'Close',
+                    ],
+                )
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'ariaAttributes()' method.",
         );
     }
@@ -128,9 +96,10 @@ final class TextTest extends TestCase
             value
             </text>
             HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()->attributes(['class' => 'value'])->content('value')->render(),
-            ),
+            Text::tag()
+                ->attributes(['class' => 'value'])
+                ->content('value')
+                ->render(),
             "Failed asserting that element renders correctly with 'attributes()' method.",
         );
     }
@@ -143,9 +112,7 @@ final class TextTest extends TestCase
             Content
             </text>
             HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()->begin() . 'Content' . Text::end(),
-            ),
+            Text::tag()->begin() . 'Content' . Text::end(),
             "Failed asserting that element renders correctly with 'begin()' and 'end()' methods.",
         );
     }
@@ -157,7 +124,10 @@ final class TextTest extends TestCase
             <text class="text-class">
             </text>
             HTML,
-            Text::tag()->class('text-class')->render(),
+            Text::tag()
+                ->class('text-class')
+                ->render(),
+            "Failed asserting that element renders correctly with 'class' attribute.",
         );
     }
 
@@ -169,7 +139,10 @@ final class TextTest extends TestCase
             Hello SVG
             </text>
             HTML,
-            Text::tag()->content('Hello SVG')->render(),
+            Text::tag()
+                ->content('Hello SVG')
+                ->render(),
+            'Failed asserting that element renders correctly with content.',
         );
     }
 
@@ -181,53 +154,11 @@ final class TextTest extends TestCase
             value
             </text>
             HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()->content('value')->dataAttributes(['value' => 'test-value'])->render(),
-            ),
+            Text::tag()
+                ->content('value')
+                ->dataAttributes(['value' => 'test-value'])
+                ->render(),
             "Failed asserting that element renders correctly with 'dataAttributes()' method.",
-        );
-    }
-
-    public function testRenderWithDefaultConfigurationValues(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <text class="default-class">
-            value
-            </text>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag(['class' => 'default-class'])->content('value')->render(),
-            ),
-            'Failed asserting that default configuration values are applied correctly.',
-        );
-    }
-
-    public function testRenderWithDefaultsFromConfig(): void
-    {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.text',
-                    new Cookbook(new Call('class', 'default-class'), new Call('title', 'default-title')),
-                ),
-            ),
-        );
-
-        self::assertEquals(
-            <<<HTML
-            <text class="default-class" title="default-title">
-            value
-            </text>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()
-                    ->config($config, new ComponentContext('text'))
-                    ->content('value')
-                    ->render(),
-            ),
-            'Failed asserting that config recipes are applied correctly.',
         );
     }
 
@@ -238,7 +169,10 @@ final class TextTest extends TestCase
             <text dominant-baseline="middle">
             </text>
             HTML,
-            Text::tag()->dominantBaseline('middle')->render(),
+            Text::tag()
+                ->dominantBaseline('middle')
+                ->render(),
+            "Failed asserting that element renders correctly with 'dominant-baseline' attribute.",
         );
     }
 
@@ -249,7 +183,10 @@ final class TextTest extends TestCase
             <text dominant-baseline="hanging">
             </text>
             HTML,
-            Text::tag()->dominantBaseline(DominantBaseline::HANGING)->render(),
+            Text::tag()
+                ->dominantBaseline(DominantBaseline::HANGING)
+                ->render(),
+            "Failed asserting that element renders correctly with 'dominant-baseline' attribute using enum.",
         );
     }
 
@@ -260,7 +197,10 @@ final class TextTest extends TestCase
             <text dx="5">
             </text>
             HTML,
-            Text::tag()->dx('5')->render(),
+            Text::tag()
+                ->dx('5')
+                ->render(),
+            "Failed asserting that element renders correctly with 'dx' attribute.",
         );
     }
 
@@ -271,7 +211,10 @@ final class TextTest extends TestCase
             <text dy="10">
             </text>
             HTML,
-            Text::tag()->dy('10')->render(),
+            Text::tag()
+                ->dy('10')
+                ->render(),
+            "Failed asserting that element renders correctly with 'dy' attribute.",
         );
     }
 
@@ -282,7 +225,10 @@ final class TextTest extends TestCase
             <text fill="blue">
             </text>
             HTML,
-            Text::tag()->fill('blue')->render(),
+            Text::tag()
+                ->fill('blue')
+                ->render(),
+            "Failed asserting that element renders correctly with 'fill' attribute.",
         );
     }
 
@@ -293,7 +239,10 @@ final class TextTest extends TestCase
             <text font-family="Arial">
             </text>
             HTML,
-            Text::tag()->fontFamily('Arial')->render(),
+            Text::tag()
+                ->fontFamily('Arial')
+                ->render(),
+            "Failed asserting that element renders correctly with 'font-family' attribute.",
         );
     }
 
@@ -304,7 +253,10 @@ final class TextTest extends TestCase
             <text font-size="16">
             </text>
             HTML,
-            Text::tag()->fontSize('16')->render(),
+            Text::tag()
+                ->fontSize('16')
+                ->render(),
+            "Failed asserting that element renders correctly with 'font-size' attribute.",
         );
     }
 
@@ -315,7 +267,10 @@ final class TextTest extends TestCase
             <text font-style="italic">
             </text>
             HTML,
-            Text::tag()->fontStyle('italic')->render(),
+            Text::tag()
+                ->fontStyle('italic')
+                ->render(),
+            "Failed asserting that element renders correctly with 'font-style' attribute.",
         );
     }
 
@@ -326,7 +281,10 @@ final class TextTest extends TestCase
             <text font-style="oblique">
             </text>
             HTML,
-            Text::tag()->fontStyle(FontStyle::OBLIQUE)->render(),
+            Text::tag()
+                ->fontStyle(FontStyle::OBLIQUE)
+                ->render(),
+            "Failed asserting that element renders correctly with 'font-style' attribute using enum.",
         );
     }
 
@@ -337,7 +295,10 @@ final class TextTest extends TestCase
             <text font-weight="bold">
             </text>
             HTML,
-            Text::tag()->fontWeight('bold')->render(),
+            Text::tag()
+                ->fontWeight('bold')
+                ->render(),
+            "Failed asserting that element renders correctly with 'font-weight' attribute.",
         );
     }
 
@@ -348,7 +309,10 @@ final class TextTest extends TestCase
             <text id="text-id">
             </text>
             HTML,
-            Text::tag()->id('text-id')->render(),
+            Text::tag()
+                ->id('text-id')
+                ->render(),
+            "Failed asserting that element renders correctly with 'id' attribute.",
         );
     }
 
@@ -360,24 +324,10 @@ final class TextTest extends TestCase
             value
             </text>
             HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()->content('value')->lang('es')->render(),
-            ),
-            "Failed asserting that element renders correctly with 'lang' attribute.",
-        );
-    }
-
-    public function testRenderWithLangUsingEnum(): void
-    {
-        self::assertEquals(
-            <<<HTML
-            <text lang="es">
-            value
-            </text>
-            HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()->content('value')->lang(Language::SPANISH)->render(),
-            ),
+            Text::tag()
+                ->content('value')
+                ->lang('es')
+                ->render(),
             "Failed asserting that element renders correctly with 'lang' attribute.",
         );
     }
@@ -389,7 +339,10 @@ final class TextTest extends TestCase
             <text lengthAdjust="spacing">
             </text>
             HTML,
-            Text::tag()->lengthAdjust('spacing')->render(),
+            Text::tag()
+                ->lengthAdjust('spacing')
+                ->render(),
+            "Failed asserting that element renders correctly with 'lengthAdjust' attribute.",
         );
     }
 
@@ -400,7 +353,10 @@ final class TextTest extends TestCase
             <text lengthAdjust="spacingAndGlyphs">
             </text>
             HTML,
-            Text::tag()->lengthAdjust(LengthAdjust::SPACING_AND_GLYPHS)->render(),
+            Text::tag()
+                ->lengthAdjust(LengthAdjust::SPACING_AND_GLYPHS)
+                ->render(),
+            "Failed asserting that element renders correctly with 'lengthAdjust' attribute using enum.",
         );
     }
 
@@ -411,7 +367,10 @@ final class TextTest extends TestCase
             <text letter-spacing="2">
             </text>
             HTML,
-            Text::tag()->letterSpacing('2')->render(),
+            Text::tag()
+                ->letterSpacing('2')
+                ->render(),
+            "Failed asserting that element renders correctly with 'letter-spacing' attribute.",
         );
     }
 
@@ -422,7 +381,10 @@ final class TextTest extends TestCase
             <text opacity="0.5">
             </text>
             HTML,
-            Text::tag()->opacity('0.5')->render(),
+            Text::tag()
+                ->opacity('0.5')
+                ->render(),
+            "Failed asserting that element renders correctly with 'opacity' attribute.",
         );
     }
 
@@ -433,7 +395,10 @@ final class TextTest extends TestCase
             <text role="banner">
             </text>
             HTML,
-            Text::tag()->role('banner')->render(),
+            Text::tag()
+                ->role('banner')
+                ->render(),
+            "Failed asserting that element renders correctly with 'role' attribute.",
         );
     }
 
@@ -444,7 +409,10 @@ final class TextTest extends TestCase
             <text rotate="45">
             </text>
             HTML,
-            Text::tag()->rotate('45')->render(),
+            Text::tag()
+                ->rotate('45')
+                ->render(),
+            "Failed asserting that element renders correctly with 'rotate' attribute.",
         );
     }
 
@@ -455,7 +423,10 @@ final class TextTest extends TestCase
             <text stroke="red">
             </text>
             HTML,
-            Text::tag()->stroke('red')->render(),
+            Text::tag()
+                ->stroke('red')
+                ->render(),
+            "Failed asserting that element renders correctly with 'stroke' attribute.",
         );
     }
 
@@ -466,7 +437,10 @@ final class TextTest extends TestCase
             <text stroke-dasharray="5.3">
             </text>
             HTML,
-            Text::tag()->strokeDashArray(5.3)->render(),
+            Text::tag()
+                ->strokeDashArray(5.3)
+                ->render(),
+            "Failed asserting that element renders correctly with 'stroke-dasharray' attribute.",
         );
     }
 
@@ -477,7 +451,10 @@ final class TextTest extends TestCase
             <text stroke-width="2">
             </text>
             HTML,
-            Text::tag()->strokeWidth(2)->render(),
+            Text::tag()
+                ->strokeWidth(2)
+                ->render(),
+            "Failed asserting that element renders correctly with 'stroke-width' attribute.",
         );
     }
 
@@ -488,7 +465,10 @@ final class TextTest extends TestCase
             <text style='color: red;'>
             </text>
             HTML,
-            Text::tag()->style('color: red;')->render(),
+            Text::tag()
+                ->style('color: red;')
+                ->render(),
+            "Failed asserting that element renders correctly with 'style' attribute.",
         );
     }
 
@@ -500,9 +480,10 @@ final class TextTest extends TestCase
             value
             </text>
             HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()->content('value')->tabIndex(3)->render(),
-            ),
+            Text::tag()
+                ->content('value')
+                ->tabIndex(3)
+                ->render(),
             "Failed asserting that element renders correctly with 'tabindex' attribute.",
         );
     }
@@ -514,7 +495,10 @@ final class TextTest extends TestCase
             <text text-anchor="middle">
             </text>
             HTML,
-            Text::tag()->textAnchor('middle')->render(),
+            Text::tag()
+                ->textAnchor('middle')
+                ->render(),
+            "Failed asserting that element renders correctly with 'text-anchor' attribute.",
         );
     }
 
@@ -525,7 +509,10 @@ final class TextTest extends TestCase
             <text text-anchor="end">
             </text>
             HTML,
-            Text::tag()->textAnchor(TextAnchor::END)->render(),
+            Text::tag()
+                ->textAnchor(TextAnchor::END)
+                ->render(),
+            "Failed asserting that element renders correctly with 'text-anchor' attribute using enum.",
         );
     }
 
@@ -536,7 +523,10 @@ final class TextTest extends TestCase
             <text text-decoration="underline">
             </text>
             HTML,
-            Text::tag()->textDecoration('underline')->render(),
+            Text::tag()
+                ->textDecoration('underline')
+                ->render(),
+            "Failed asserting that element renders correctly with 'text-decoration' attribute.",
         );
     }
 
@@ -547,14 +537,20 @@ final class TextTest extends TestCase
             <text text-decoration="line-through">
             </text>
             HTML,
-            Text::tag()->textDecoration(TextDecorationLine::LINE_THROUGH)->render(),
+            Text::tag()
+                ->textDecoration(TextDecorationLine::LINE_THROUGH)
+                ->render(),
+            "Failed asserting that element renders correctly with 'text-decoration' attribute using enum.",
         );
         self::assertSame(
             <<<HTML
             <text text-decoration="dashed">
             </text>
             HTML,
-            Text::tag()->textDecoration(TextDecorationStyle::DASHED)->render(),
+            Text::tag()
+                ->textDecoration(TextDecorationStyle::DASHED)
+                ->render(),
+            "Failed asserting that element renders correctly with 'text-decoration' attribute using enum.",
         );
     }
 
@@ -565,18 +561,34 @@ final class TextTest extends TestCase
             <text textLength="200">
             </text>
             HTML,
-            Text::tag()->textLength('200')->render(),
+            Text::tag()
+                ->textLength('200')
+                ->render(),
+            "Failed asserting that element renders correctly with 'textLength' attribute.",
         );
     }
 
-    public function testRenderWithTitle(): void
+    public function testRenderWithTheme(): void
     {
-        self::assertSame(
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'default-class',
+                'title' => 'default-title',
+            ],
+        );
+
+        self::assertEquals(
             <<<HTML
-            <text title="SVG Text">
+            <text class="default-class" title="default-title">
+            value
             </text>
             HTML,
-            Text::tag()->title('SVG Text')->render(),
+            Text::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->content('value')
+                ->render(),
+            'Failed asserting that theme answers are applied correctly.',
         );
     }
 
@@ -587,34 +599,33 @@ final class TextTest extends TestCase
             <text transform="rotate(45)">
             </text>
             HTML,
-            Text::tag()->transform('rotate(45)')->render(),
+            Text::tag()
+                ->transform('rotate(45)')
+                ->render(),
+            "Failed asserting that element renders correctly with 'transform' attribute.",
         );
     }
 
-    public function testRenderWithUserOverridesConfigDefaults(): void
+    public function testRenderWithUserOverridesTheme(): void
     {
-        $config = new Config(
-            new Theme(
-                'svg',
-                new Recipe(
-                    'svg.text',
-                    new Cookbook(new Call('class', 'from-global'), new Call('id', 'id-global')),
-                ),
-            ),
+        $theme = Theme::compose()->with(
+            Part::ELEMENT,
+            [
+                'class' => 'from-theme',
+                'id' => 'id-theme',
+            ],
         );
 
         self::assertEquals(
             <<<HTML
-            <text class="from-global" id="id-user">
+            <text class="from-theme" id="id-user">
             </text>
             HTML,
-            LineEndingNormalizer::normalize(
-                Text::tag()
-                    ->config($config, new ComponentContext('text'))
-                    ->id('id-user')
-                    ->render(),
-            ),
-            'Failed asserting that local calls override config defaults correctly.',
+            Text::tag()
+                ->theme($theme, Part::ELEMENT)
+                ->id('id-user')
+                ->render(),
+            'Failed asserting that local calls override theme answers correctly.',
         );
     }
 
@@ -625,7 +636,10 @@ final class TextTest extends TestCase
             <text word-spacing="5">
             </text>
             HTML,
-            Text::tag()->wordSpacing('5')->render(),
+            Text::tag()
+                ->wordSpacing('5')
+                ->render(),
+            "Failed asserting that element renders correctly with 'word-spacing' attribute.",
         );
     }
 
@@ -636,7 +650,10 @@ final class TextTest extends TestCase
             <text writing-mode="vertical-rl">
             </text>
             HTML,
-            Text::tag()->writingMode('vertical-rl')->render(),
+            Text::tag()
+                ->writingMode('vertical-rl')
+                ->render(),
+            "Failed asserting that element renders correctly with 'writing-mode' attribute.",
         );
     }
 
@@ -647,7 +664,10 @@ final class TextTest extends TestCase
             <text writing-mode="horizontal-tb">
             </text>
             HTML,
-            Text::tag()->writingMode(WritingMode::HORIZONTAL_TB)->render(),
+            Text::tag()
+                ->writingMode(WritingMode::HORIZONTAL_TB)
+                ->render(),
+            "Failed asserting that element renders correctly with 'writing-mode' attribute using enum.",
         );
     }
 
@@ -658,7 +678,10 @@ final class TextTest extends TestCase
             <text x="100">
             </text>
             HTML,
-            Text::tag()->x('100')->render(),
+            Text::tag()
+                ->x('100')
+                ->render(),
+            "Failed asserting that element renders correctly with 'x' attribute.",
         );
     }
 
@@ -669,7 +692,10 @@ final class TextTest extends TestCase
             <text y="50">
             </text>
             HTML,
-            Text::tag()->y('50')->render(),
+            Text::tag()
+                ->y('50')
+                ->render(),
+            "Failed asserting that element renders correctly with 'y' attribute.",
         );
     }
 
@@ -679,87 +705,87 @@ final class TextTest extends TestCase
 
         self::assertNotSame(
             $text,
-            $text->dominantBaseline(''),
+            $text->dominantBaseline(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->dx(''),
+            $text->dx(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->dy(''),
+            $text->dy(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->fontFamily(''),
+            $text->fontFamily(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->fontSize(''),
+            $text->fontSize(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->fontStyle(''),
+            $text->fontStyle(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->fontWeight(''),
+            $text->fontWeight(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->lengthAdjust(''),
+            $text->lengthAdjust(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->letterSpacing(''),
+            $text->letterSpacing(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->rotate(''),
+            $text->rotate(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->textAnchor(''),
+            $text->textAnchor(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->textDecoration(''),
+            $text->textDecoration(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->textLength(''),
+            $text->textLength(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->wordSpacing(''),
+            $text->wordSpacing(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->writingMode(''),
+            $text->writingMode(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->x(''),
+            $text->x(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
         self::assertNotSame(
             $text,
-            $text->y(''),
+            $text->y(null),
             'Should return a new instance when setting the attribute, ensuring immutability.',
         );
     }
@@ -775,21 +801,9 @@ final class TextTest extends TestCase
             ),
         );
 
-        Text::tag()->dominantBaseline('invalid')->render();
-    }
-
-    public function testThrowInvalidArgumentExceptionForFontStyle(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            Message::VALUE_NOT_IN_LIST->getMessage(
-                'invalid',
-                SvgAttribute::FONT_STYLE->value,
-                implode("', '", Enum::normalizeStringArray(FontStyle::cases())),
-            ),
-        );
-
-        Text::tag()->fontStyle('invalid')->render();
+        Text::tag()
+            ->dominantBaseline('invalid')
+            ->render();
     }
 
     public function testThrowInvalidArgumentExceptionForLengthAdjust(): void
@@ -803,7 +817,9 @@ final class TextTest extends TestCase
             ),
         );
 
-        Text::tag()->lengthAdjust('invalid')->render();
+        Text::tag()
+            ->lengthAdjust('invalid')
+            ->render();
     }
 
     public function testThrowInvalidArgumentExceptionForTextAnchor(): void
@@ -817,7 +833,9 @@ final class TextTest extends TestCase
             ),
         );
 
-        Text::tag()->textAnchor('invalid')->render();
+        Text::tag()
+            ->textAnchor('invalid')
+            ->render();
     }
 
     public function testThrowInvalidArgumentExceptionForWritingMode(): void
@@ -831,6 +849,8 @@ final class TextTest extends TestCase
             ),
         );
 
-        Text::tag()->writingMode('invalid')->render();
+        Text::tag()
+            ->writingMode('invalid')
+            ->render();
     }
 }

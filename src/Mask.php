@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
 use InvalidArgumentException;
-use UIAwesome\Html\Core\Element\BaseBlock;
-use UIAwesome\Html\Helper\Validator;
-use UIAwesome\Html\Svg\Internal\{HasDimensions, HasPosition};
-use UIAwesome\Html\Svg\Tag\SvgBlock;
-use UIAwesome\Html\Svg\Values\{CoordinateUnits, MaskType, SvgAttribute};
+use Override;
+use uiawesome\html\core\element\BaseContainer;
+use uiawesome\html\svg\internal\{HasDimensions, HasPosition, SvgSyntax};
+use uiawesome\html\svg\tag\SvgBlock;
+use uiawesome\html\svg\values\{CoordinateUnits, MaskType, SvgAttribute};
 
 /**
  * Represents the SVG `<mask>` element for defining masking regions.
@@ -21,17 +21,15 @@ use UIAwesome\Html\Svg\Values\{CoordinateUnits, MaskType, SvgAttribute};
  * The `<mask>` element defines a mask that can be applied to other elements.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/mask
- * {@see BaseBlock} for the base block-level implementation.
+ * {@see BaseContainer} for the base implementation.
  */
-final class Mask extends BaseBlock
+final class Mask extends BaseContainer
 {
     use HasDimensions;
     use HasPosition;
 
     /**
      * Sets the SVG `maskContentUnits` attribute for the `<mask>` element.
-     *
-     * Creates a new instance with the specified mask content units value for the rendered element.
      *
      * @param CoordinateUnits|string|null $value Mask content units value (for example, 'userSpaceOnUse',
      * {@see CoordinateUnits} enum, or `null` to unset).
@@ -45,15 +43,13 @@ final class Mask extends BaseBlock
      */
     public function maskContentUnits(CoordinateUnits|string|null $value): static
     {
-        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::MASK_CONTENT_UNITS);
+        SvgSyntax::exactKeyword($value, CoordinateUnits::class, SvgAttribute::MASK_CONTENT_UNITS);
 
         return $this->addAttribute(SvgAttribute::MASK_CONTENT_UNITS, $value);
     }
 
     /**
      * Sets the SVG `mask-type` attribute for the `<mask>` element.
-     *
-     * Creates a new instance with the specified mask type value for the rendered element.
      *
      * @param MaskType|string|null $value Mask type value to set for the element. Accepts 'alpha', 'luminance',
      * {@see MaskType} enum, or `null` to unset.
@@ -67,15 +63,13 @@ final class Mask extends BaseBlock
      */
     public function maskType(MaskType|string|null $value): static
     {
-        Validator::oneOfEnum($value, MaskType::class, SvgAttribute::MASK_TYPE);
+        SvgSyntax::keyword($value, MaskType::class, SvgAttribute::MASK_TYPE);
 
         return $this->addAttribute(SvgAttribute::MASK_TYPE, $value);
     }
 
     /**
      * Sets the SVG `maskUnits` attribute for the `<mask>` element.
-     *
-     * Creates a new instance with the specified mask units value for the rendered element.
      *
      * @param CoordinateUnits|string|null $value Mask units value (for example, 'objectBoundingBox',
      * {@see CoordinateUnits} enum, or `null` to unset).
@@ -89,7 +83,7 @@ final class Mask extends BaseBlock
      */
     public function maskUnits(CoordinateUnits|string|null $value): static
     {
-        Validator::oneOfEnum($value, CoordinateUnits::class, SvgAttribute::MASK_UNITS);
+        SvgSyntax::exactKeyword($value, CoordinateUnits::class, SvgAttribute::MASK_UNITS);
 
         return $this->addAttribute(SvgAttribute::MASK_UNITS, $value);
     }
@@ -101,6 +95,7 @@ final class Mask extends BaseBlock
      *
      * {@see SvgBlock} for valid SVG block-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgBlock::MASK;

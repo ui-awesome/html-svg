@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg\Tests;
+namespace uiawesome\html\svg\tests;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use UIAwesome\Html\Svg\{Circle, Image, LinearGradient, Rect, Stop, Svg, Symbol, Uses};
+use uiawesome\html\svg\{Circle, Image, LinearGradient, Rect, Stop, Svg, Symbol, Uses};
 
 /**
  * Regression tests for empty SVG serialization and complete SVG compositions.
@@ -34,10 +34,43 @@ final class EmptyPrimitiveTest extends TestCase
 
         self::assertSame(
             <<<HTML
-            <circle class="shape icon" style='fill: red;' aria-hidden="false" data-options='{"count":2}' data-items='[1,2]' hidden="hidden"/>
+            <circle class="shape icon" style='fill: red;' data-options='{"count":2}' data-items='[1,2]' aria-hidden="false" hidden="hidden"/>
             HTML,
             $circle->render(),
             'Attribute ordering, JSON, style and boolean normalization must be preserved.',
+        );
+    }
+
+    public function testBooleanAttributes(): void
+    {
+        $original = Circle::tag();
+
+        $focused = $original->autofocus(true);
+
+        self::assertSame(
+            '<circle autofocus="autofocus"/>',
+            $focused->render(),
+            'XML attributes must have values.',
+        );
+        self::assertSame(
+            '<circle/>',
+            $focused->autofocus(false)->render(),
+            'False must omit the attribute.',
+        );
+        self::assertSame(
+            '<circle/>',
+            $focused->autofocus(null)->render(),
+            'Null must remove the attribute.',
+        );
+        self::assertSame(
+            '<circle/>',
+            $original->render(),
+            'Changing a clone must not change its source.',
+        );
+        self::assertSame(
+            ['autofocus' => true],
+            $focused->getAttributes(),
+            'Rendering must not rewrite stored attributes.',
         );
     }
 
@@ -57,47 +90,14 @@ final class EmptyPrimitiveTest extends TestCase
         );
     }
 
-    public function testHiddenAttributes(): void
-    {
-        $original = Circle::tag();
-
-        $hidden = $original->hidden(true);
-
-        self::assertSame(
-            '<circle hidden="hidden"/>',
-            $hidden->render(),
-            'XML attributes must have values.',
-        );
-        self::assertSame(
-            '<circle/>',
-            $hidden->hidden(false)->render(),
-            'False must omit the hidden attribute.',
-        );
-        self::assertSame(
-            '<circle/>',
-            $hidden->hidden(null)->render(),
-            'Null must remove the hidden attribute.',
-        );
-        self::assertSame(
-            '<circle/>',
-            $original->render(),
-            'Hiding a clone must not change its source.',
-        );
-        self::assertSame(
-            ['hidden' => true],
-            $hidden->getAttributes(),
-            'Rendering must not rewrite stored attributes.',
-        );
-    }
-
     public function testReferencesAndEscapedUrls(): void
     {
         $rendered = Svg::tag()
             ->xmlns('http://www.w3.org/2000/svg')
-            ->html(
+            ->content(
                 Symbol::tag()
                     ->id('shape')
-                    ->html(Circle::tag()->r(5)),
+                    ->content(Circle::tag()->r(5)),
                 Uses::tag()
                     ->href('#shape')
                     ->x(10),
@@ -163,12 +163,12 @@ final class EmptyPrimitiveTest extends TestCase
     {
         $rendered = Svg::tag()
             ->xmlns('http://www.w3.org/2000/svg')
-            ->html(
+            ->content(
                 Circle::tag()->r(5),
                 Rect::tag()->width(5)->height(5),
                 LinearGradient::tag()
                     ->id('gradient')
-                    ->html(
+                    ->content(
                         Stop::tag()->offset('0%')->stopColor('#000'),
                         Stop::tag()->offset('100%')->stopColor('#fff'),
                     ),

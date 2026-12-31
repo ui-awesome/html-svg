@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace UIAwesome\Html\Svg;
+namespace uiawesome\html\svg;
 
 use BackedEnum;
-use UIAwesome\Html\Core\Element\BaseVoid;
-use UIAwesome\Html\Svg\Internal\{
+use Override;
+use uiawesome\html\svg\internal\{
+    BaseSvgVoid,
     HasCenter,
     HasFill,
     HasOpacity,
@@ -14,9 +15,8 @@ use UIAwesome\Html\Svg\Internal\{
     HasRadii,
     HasStroke,
     HasTransform,
-    RendersEmptySvg,
 };
-use UIAwesome\Html\Svg\Tag\SvgVoid;
+use uiawesome\html\svg\tag\SvgVoid;
 
 /**
  * Represents the SVG `<ellipse>` (ellipse) element for rendering ellipses.
@@ -27,9 +27,9 @@ use UIAwesome\Html\Svg\Tag\SvgVoid;
  * The `<ellipse>` element is an SVG basic shape used to create ellipses based on a center point and two radii.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/SVG/Element/ellipse
- * {@see BaseVoid} for the base implementation.
+ * {@see BaseSvgVoid} for the base implementation.
  */
-final class Ellipse extends BaseVoid
+final class Ellipse extends BaseSvgVoid
 {
     use HasCenter;
     use HasFill;
@@ -38,7 +38,6 @@ final class Ellipse extends BaseVoid
     use HasRadii;
     use HasStroke;
     use HasTransform;
-    use RendersEmptySvg;
 
     /**
      * Returns the tag enumeration for the `<ellipse>` element.
@@ -47,6 +46,7 @@ final class Ellipse extends BaseVoid
      *
      * {@see SvgVoid} for valid SVG void-level tags.
      */
+    #[Override]
     protected function getTag(): BackedEnum
     {
         return SvgVoid::ELLIPSE;
